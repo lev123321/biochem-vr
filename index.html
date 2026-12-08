@@ -6,12 +6,12 @@
   <title>BioChem VR — Микромир клетки и молекулы (WebXR)</title>
   <meta name="description" content="Интерактивная образовательная VR-лаборатория по биологии и химии на базе WebXR и A-Frame." />
 
-  <!-- Подключение A-Frame 1.6.0 (стабильная версия с поддержкой WebXR, Meta Quest, Pico, Cardboard, ПК и смартфонов) -->
+  <!-- Подключение A-Frame 1.6.0 -->
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-  <!-- Tailwind CSS для стильного адаптивного 2D HUD-интерфейса -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 
   <style>
     * {
@@ -31,7 +31,6 @@
       color: #f8fafc;
     }
 
-    /* Стилизация встроенной кнопки Enter VR от A-Frame */
     .a-enter-vr {
       bottom: 20px !important;
       right: 20px !important;
@@ -49,9 +48,8 @@
       box-shadow: 0 0 35px rgba(6, 182, 212, 0.8) !important;
     }
 
-    /* Glassmorphism панели */
     .glass-panel {
-      background: rgba(10, 18, 36, 0.72);
+      background: rgba(10, 18, 36, 0.74);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(56, 189, 248, 0.25);
@@ -59,12 +57,12 @@
     }
 
     .glass-btn {
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.78);
       border: 1px solid rgba(148, 163, 184, 0.25);
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .glass-btn:hover {
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(30, 41, 59, 0.92);
       border-color: rgba(56, 189, 248, 0.6);
       transform: translateY(-1px);
     }
@@ -75,7 +73,6 @@
       color: #ffffff;
     }
 
-    /* Скроллбар для модального окна */
     ::-webkit-scrollbar {
       width: 6px;
     }
@@ -86,29 +83,15 @@
       background: rgba(56, 189, 248, 0.4);
       border-radius: 3px;
     }
-
-    /* Анимация пульсации */
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 0.75; }
-      50% { opacity: 1; }
-    }
-    .animate-glow {
-      animation: pulseGlow 2.5s infinite ease-in-out;
-    }
   </style>
 
   <script>
     /**
      * =========================================================================
-     * 1. ГЕНЕРАТОР ТЕКСТУР ДЛЯ 3D-ПАНЕЛЕЙ С ПОДДЕРЖКОЙ КИРИЛЛИЦЫ (CANVAS TEXTURES)
+     * 1. ГЕНЕРАТОР ТЕКСТУР ДЛЯ 3D-ПАНЕЛЕЙ И НАПОЛЬНОЙ АВТОРСКОЙ ТАБЛИЧКИ
      * =========================================================================
-     * Стандартные шрифты A-Frame не поддерживают кириллицу. Мы динамически
-     * рендерим четкие голографические 2D-карточки на <canvas> и накладываем их
-     * как текстуры на 3D-плоскости внутри VR-сцены.
      */
     const HoloTextureManager = {
-      cache: new Map(),
-
       createCardTexture({
         width = 1024,
         height = 512,
@@ -119,14 +102,13 @@
         bgColor = 'rgba(7, 15, 32, 0.92)',
         badge = '',
         isButton = false,
-        state = 'default' // 'default', 'hover', 'correct', 'wrong'
+        state = 'default'
       }) {
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
 
-        // Цветовая адаптация в зависимости от состояния
         let borderCol = accentColor;
         let fillCol = bgColor;
         if (state === 'hover') {
@@ -140,7 +122,6 @@
           fillCol = 'rgba(58, 12, 18, 0.95)';
         }
 
-        // Очистка и фон со скругленными углами
         ctx.clearRect(0, 0, width, height);
         const r = isButton ? 28 : 36;
         const pad = 12;
@@ -150,7 +131,6 @@
         ctx.fillStyle = fillCol;
         ctx.fill();
 
-        // Неоновая обводка
         ctx.lineWidth = isButton ? 6 : 8;
         ctx.strokeStyle = borderCol;
         ctx.shadowColor = borderCol;
@@ -158,7 +138,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Декоративная сетка / технологические уголки
         if (!isButton) {
           ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
           ctx.lineWidth = 2;
@@ -168,12 +147,10 @@
             ctx.lineTo(x, height - 20);
             ctx.stroke();
           }
-          // Верхняя полоса заголовка
           ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
           ctx.fillRect(pad + 4, pad + 4, width - (pad + 4) * 2, 95);
         }
 
-        // Бейдж (если есть)
         if (badge) {
           ctx.font = 'bold 24px "JetBrains Mono", monospace';
           ctx.fillStyle = borderCol;
@@ -181,17 +158,15 @@
           ctx.fillText(badge.toUpperCase(), width - 46, 68);
         }
 
-        // Заголовок
         ctx.textAlign = isButton ? 'center' : 'left';
         ctx.fillStyle = '#ffffff';
-        ctx.font = isButton ? 'bold 38px Inter, sans-serif' : 'bold 44px Inter, sans-serif';
+        ctx.font = isButton ? 'bold 36px Inter, sans-serif' : 'bold 44px Inter, sans-serif';
 
         if (isButton) {
-          this.wrapText(ctx, title, width / 2, height / 2 + 12, width - 80, 46, true);
+          this.wrapText(ctx, title, width / 2, height / 2 + 12, width - 60, 44, true);
         } else {
           ctx.fillText(title, 46, 76);
 
-          // Подзаголовок
           let currentY = 148;
           if (subtitle) {
             ctx.fillStyle = borderCol;
@@ -200,11 +175,90 @@
             currentY += 48;
           }
 
-          // Основной текст с переносом строк
           ctx.fillStyle = '#e2e8f0';
-          ctx.font = '400 30px Inter, sans-serif';
-          this.wrapText(ctx, body, 46, currentY, width - 92, 42, false);
+          ctx.font = '400 29px Inter, sans-serif';
+          this.wrapText(ctx, body, 46, currentY, width - 92, 40, false);
         }
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.anisotropy = 4;
+        texture.needsUpdate = true;
+        return texture;
+      },
+
+      // Специальная текстура для авторской надписи на полу лаборатории
+      createFloorCreditsTexture() {
+        const width = 2048;
+        const height = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Полупрозрачная голографическая подложка
+        ctx.save();
+        this.roundRect(ctx, 24, 24, width - 48, height - 48, 48);
+        const grad = ctx.createLinearGradient(0, 0, width, height);
+        grad.addColorStop(0, 'rgba(6, 182, 212, 0.14)');
+        grad.addColorStop(0.5, 'rgba(15, 23, 42, 0.72)');
+        grad.addColorStop(1, 'rgba(168, 85, 247, 0.14)');
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Неоновая рамка
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.shadowColor = '#06b6d4';
+        ctx.shadowBlur = 28;
+        ctx.stroke();
+        ctx.restore();
+
+        // Угловые технологические маркеры
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 10;
+        const corner = 55;
+        // Левый верхний
+        ctx.beginPath(); ctx.moveTo(48, 48 + corner); ctx.lineTo(48, 48); ctx.lineTo(48 + corner, 48); ctx.stroke();
+        // Правый верхний
+        ctx.beginPath(); ctx.moveTo(width - 48 - corner, 48); ctx.lineTo(width - 48, 48); ctx.lineTo(width - 48, 48 + corner); ctx.stroke();
+        // Левый нижний
+        ctx.beginPath(); ctx.moveTo(48, height - 48 - corner); ctx.lineTo(48, height - 48); ctx.lineTo(48 + corner, height - 48); ctx.stroke();
+        // Правый нижний
+        ctx.beginPath(); ctx.moveTo(width - 48 - corner, height - 48); ctx.lineTo(width - 48, height - 48); ctx.lineTo(width - 48, height - 48 - corner); ctx.stroke();
+
+        // Верхняя строка (копирайт)
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '700 34px "JetBrains Mono", monospace';
+        ctx.fillText('© 2026 BIOCHEM VR LAB • АВТОРСКИЕ ПРАВА ЗАЩИЩЕНЫ', width / 2, 135);
+
+        // Разделительная неоновая линия
+        const lineGrad = ctx.createLinearGradient(220, 0, width - 220, 0);
+        lineGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+        lineGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.85)');
+        lineGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+        ctx.strokeStyle = lineGrad;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(220, 175);
+        ctx.lineTo(width - 220, 175);
+        ctx.stroke();
+
+        // Главные имена создателей
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 24;
+        ctx.font = '800 84px Inter, sans-serif';
+        ctx.fillText('РОСТИСЛАВ  •  ДМИТРИЙ  •  ТЕМИРЛАН', width / 2, 295);
+        ctx.restore();
+
+        // Нижний слоган
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 30px "JetBrains Mono", monospace';
+        ctx.fillText('CREATED BY ROSTISLAV, DMITRY & TEMIRLAN', width / 2, 395);
 
         const texture = new THREE.CanvasTexture(canvas);
         texture.anisotropy = 4;
@@ -255,7 +309,7 @@
 
     /**
      * =========================================================================
-     * 2. СИНТЕЗАТОР ЗВУКА НА WEB AUDIO API (БЕЗ ВНЕШНИХ АУДИОФАЙЛОВ)
+     * 2. СИНТЕЗАТОР ЗВУКА НА WEB AUDIO API
      * =========================================================================
      */
     const SoundFX = {
@@ -294,9 +348,7 @@
 
           osc.start(now);
           osc.stop(now + duration + 0.02);
-        } catch (e) {
-          // Игнорируем ограничения автовоспроизведения до первого клика
-        }
+        } catch (e) {}
       },
 
       hover() {
@@ -309,9 +361,9 @@
       },
 
       correct() {
-        this.playTone(523.25, 'sine', 0.16, 0.14, 0);      // C5
-        this.playTone(659.25, 'sine', 0.16, 0.14, 0.1);    // E5
-        this.playTone(783.99, 'sine', 0.28, 0.16, 0.2);    // G5
+        this.playTone(523.25, 'sine', 0.16, 0.14, 0);
+        this.playTone(659.25, 'sine', 0.16, 0.14, 0.1);
+        this.playTone(783.99, 'sine', 0.28, 0.16, 0.2);
       },
 
       wrong() {
@@ -322,7 +374,7 @@
 
     /**
      * =========================================================================
-     * 3. НАУЧНАЯ БАЗА ЗНАНИЙ (БИОЛОГИЯ, ХИМИЯ, КВИЗ)
+     * 3. НАУЧНАЯ БАЗА ЗНАНИЙ (БИОЛОГИЯ, 9 ХИМИЧЕСКИХ МОЛЕКУЛ, 12 ВОПРОСОВ КВИЗА)
      * =========================================================================
      */
     const BIO_ORGANELLES = {
@@ -374,23 +426,58 @@
       h2o: {
         id: 'h2o',
         name: 'Вода (H₂O)',
-        formula: 'H₂O • Молярная масса: 18.015 г/моль',
+        formula: 'H₂O • Угловая (104.5°) • 18.02 г/моль',
         accent: '#38bdf8',
         description: 'Полярная молекула с угловой геометрией (валентный угол H-O-H = 104.5°). Атом кислорода (sp³-гибридизация) имеет две неподеленные электронные пары, создавая дипольный момент и водородные связи.'
+      },
+      co2: {
+        id: 'co2',
+        name: 'Углекислый газ (CO₂)',
+        formula: 'O=C=O • Линейная (180°) • 44.01 г/моль',
+        accent: '#ef4444',
+        description: 'Линейная неполярная молекула с углом связи 180°. Атом углерода находится в состоянии sp-гибридизации и связан с двумя атомами кислорода двойными ковалентными связями (σ + π).'
+      },
+      nh3: {
+        id: 'nh3',
+        name: 'Аммиак (NH₃)',
+        formula: 'NH₃ • Тригональная пирамида • 17.03 г/моль',
+        accent: '#3b82f6',
+        description: 'Полярная молекула в форме тригональной пирамиды. Атом азота (синий) имеет sp³-гибридизацию и одну неподеленную пару электронов, сжимающую валентные углы H-N-H до 107°.'
       },
       ch4: {
         id: 'ch4',
         name: 'Метан (CH₄)',
-        formula: 'CH₄ • Молярная масса: 16.04 г/моль',
+        formula: 'CH₄ • Тетраэдр (109.5°) • 16.04 г/моль',
         accent: '#94a3b8',
         description: 'Простейший предельный углеводород (алкан). Атом углерода находится в состоянии sp³-гибридизации и образует 4 равноценные ковалентные σ-связи. Правильный тетраэдр с углами 109.5°.'
+      },
+      c2h5oh: {
+        id: 'c2h5oh',
+        name: 'Этанол (C₂H₅OH)',
+        formula: 'CH₃–CH₂–OH • Одноатомный спирт • 46.07 г/моль',
+        accent: '#10b981',
+        description: 'Состоит из этильного углеводородного радикала (C₂H₅–) и полярной гидроксильной группы (–OH). Благодаря водородным связям неограниченно смешивается с водой.'
       },
       c6h6: {
         id: 'c6h6',
         name: 'Бензол (C₆H₆)',
-        formula: 'C₆H₆ • Ароматический углеводород',
+        formula: 'C₆H₆ • Ароматический цикл • 78.11 г/моль',
         accent: '#f43f5e',
         description: 'Плоское шестичленное кольцо (sp²-гибридизация углерода, углы 120°). Шесть π-электронов образуют единую сопряженную ароматическую систему, придающую особую химическую стабильность.'
+      },
+      c6h12o6: {
+        id: 'c6h12o6',
+        name: 'Глюкоза (C₆H₁₂O₆)',
+        formula: 'α-D-глюкопираноза • Моносахарид • 180.16 г/моль',
+        accent: '#eab308',
+        description: 'Главный источник энергии в клетке. В водном растворе образует устойчивый шестичленный пиранозный цикл (5 атомов углерода и 1 атом кислорода) с пятью гидроксильными группами (–OH).'
+      },
+      atp: {
+        id: 'atp',
+        name: 'Молекула АТФ (C₁₀H₁₆N₅O₁₃P₃)',
+        formula: 'Аденозинтрифосфат • Энергетическая валюта клетки',
+        accent: '#f97316',
+        description: 'Состоит из азотистого основания аденина, сахара рибозы и трех фосфатных остатков (оранжевые сферы). При гидролизе макроэргических связей выделяется ~30.5 кДж/моль энергии.'
       },
       dna: {
         id: 'dna',
@@ -415,10 +502,22 @@
         explanation: 'Отлично! Из-за отталкивания двух неподеленных электронных пар кислорода угол составляет 104.5°.'
       },
       {
+        q: 'Какую геометрическую форму имеет\nмолекула углекислого газа (CO₂)?',
+        options: ['Угловая (104.5°)', 'Линейная (180°)', 'Тетраэдрическая', 'Пирамидальная'],
+        correctIndex: 1,
+        explanation: 'Точно! sp-гибридизация атома углерода в CO₂ делает молекулу строго линейной с углом 180°.'
+      },
+      {
         q: 'Какую геометрическую форму имеет\nмолекула метана (CH₄)?',
         options: ['Плоский шестиугольник', 'Правильный тетраэдр', 'Линейная цепь', 'Пирамида'],
         correctIndex: 1,
-        explanation: 'Точно! sp³-гибридизация углерода формирует правильный тетраэдр с углами 109.5°.'
+        explanation: 'Верно! sp³-гибридизация углерода формирует правильный тетраэдр с углами 109.5°.'
+      },
+      {
+        q: 'Почему молекула аммиака (NH₃) имеет форму\nтригональной пирамиды с углом 107°?',
+        options: ['Из-за двойных связей', 'Из-за неподеленной пары электронов азота', 'Из-за ионной связи', 'Из-за sp-гибридизации'],
+        correctIndex: 1,
+        explanation: 'Правильно! Неподеленная электронная пара на атоме азота отталкивает связи N–H, сжимая угол до 107°.'
       },
       {
         q: 'Какая органелла считывает мРНК и осуществляет\nсборку полипептидной цепи белка?',
@@ -427,26 +526,48 @@
         explanation: 'Верно! Рибосомы проводят процесс трансляции — синтеза белка из аминокислот.'
       },
       {
+        q: 'Сколько фосфатных остатков входит в состав\nодной молекулы АТФ (аденозинтрифосфата)?',
+        options: ['Один остаток', 'Два остатка', 'Три остатка', 'Четыре остатка'],
+        correctIndex: 2,
+        explanation: 'Блестяще! В молекуле АТФ три фосфатных остатка соединены двумя богатыми энергией (макроэргическими) связями.'
+      },
+      {
+        q: 'Какая функциональная группа определяет принадлежность\nэтанола (C₂H₅OH) к классу спиртов?',
+        options: ['Карбоксильная (–COOH)', 'Гидроксильная (–OH)', 'Альдегидная (–CHO)', 'Аминогруппа (–NH₂)'],
+        correctIndex: 1,
+        explanation: 'Верно! Гидроксильная группа (–OH), связанная с углеводородным радикалом, характерна для спиртов.'
+      },
+      {
         q: 'Сколько водородных связей образуется между\nкомплементарными основаниями Гуанин (Г) и Цитозин (Ц)?',
         options: ['Одна связь', 'Две связи', 'Три связи', 'Четыре связи'],
         correctIndex: 2,
-        explanation: 'Блестяще! Пара Г≡Ц удерживается тремя водородными связями, а А=Т — двумя.'
+        explanation: 'Отлично! Пара Г≡Ц удерживается тремя водородными связями, а А=Т — двумя.'
       },
       {
         q: 'Какой тип гибридизации атомов углерода\nхарактерен для ароматического кольца бензола (C₆H₆)?',
         options: ['sp-гибридизация', 'sp²-гибридизация', 'sp³-гибридизация', 'Без гибридизации'],
         correctIndex: 1,
         explanation: 'Правильно! Все 6 атомов углерода в бензоле имеют sp²-гибридизацию и лежат в одной плоскости.'
+      },
+      {
+        q: 'Какая органелла модифицирует белки, сортирует их\nи упаковывает в секреторные везикулы?',
+        options: ['Аппарат Гольджи', 'Ядрышко', 'Рибосома', 'Плазматическая мембрана'],
+        correctIndex: 0,
+        explanation: 'Верно! Аппарат Гольджи работает как логистический и сортировочный центр клетки.'
+      },
+      {
+        q: 'Сколько атомов углерода содержится в одной\nмолекуле глюкозы (C₆H₁₂O₆)?',
+        options: ['4 атома', '5 атомов', '6 атомов', '12 атомов'],
+        correctIndex: 2,
+        explanation: 'Точно! Глюкоза относится к гексозам и содержит 6 атомов углерода.'
       }
     ];
 
     /**
      * =========================================================================
-     * 4. КАСТОМНЫЕ A-FRAME КОМПОНЕНТЫ (ИНТЕРАКТИВНОСТЬ, ВРАЩЕНИЕ, HOLO-ПАНЕЛИ)
+     * 4. КАСТОМНЫЕ A-FRAME КОМПОНЕНТЫ
      * =========================================================================
      */
-
-    // Компонент для отображения четкой кириллической текстуры на 3D-панели
     AFRAME.registerComponent('holo-card', {
       schema: {
         width: { type: 'number', default: 1024 },
@@ -484,7 +605,24 @@
       }
     });
 
-    // Интерактивный объект (органелла или кнопка в VR)
+    // Компонент для напольной голографической таблички с именами авторов
+    AFRAME.registerComponent('floor-credits', {
+      init() {
+        const tex = HoloTextureManager.createFloorCreditsTexture();
+        const applyTex = () => {
+          const mesh = this.el.getObject3D('mesh');
+          if (mesh) {
+            mesh.material.map = tex;
+            mesh.material.transparent = true;
+            mesh.material.opacity = 0.96;
+            mesh.material.needsUpdate = true;
+          }
+        };
+        if (this.el.getObject3D('mesh')) applyTex();
+        else this.el.addEventListener('object3dset', applyTex, { once: true });
+      }
+    });
+
     AFRAME.registerComponent('vr-interactable', {
       schema: {
         action: { type: 'string', default: '' },
@@ -527,7 +665,6 @@
       }
     });
 
-    // Автоматическое плавное вращение + возможность ручного вращения мышью/тачем
     AFRAME.registerComponent('auto-spin', {
       schema: {
         speedY: { type: 'number', default: 0.35 },
@@ -542,18 +679,15 @@
       }
     });
 
-    // Генератор космической био-лаборатории: сетка и парящие частицы
     AFRAME.registerComponent('lab-environment', {
       init() {
-        // Создаем светящуюся координатную сетку на полу
         const gridHelper = new THREE.GridHelper(36, 36, 0x06b6d4, 0x0f294a);
         gridHelper.position.y = 0.01;
         gridHelper.material.transparent = true;
         gridHelper.material.opacity = 0.45;
         this.el.object3D.add(gridHelper);
 
-        // Создаем систему парящих микрочастиц вокруг лаборатории
-        const count = 220;
+        const count = 260;
         const geom = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         const colors = new Float32Array(count * 3);
@@ -604,7 +738,7 @@
      * =========================================================================
      */
     const LabController = {
-      currentModule: 'biology', // 'biology', 'chemistry', 'quiz'
+      currentModule: 'biology',
       currentMolecule: 'h2o',
       moleculeScale: 1.0,
       quizIndex: 0,
@@ -618,16 +752,13 @@
         this.setupDragRotation();
       },
 
-      // Переключение между 3 основными лабораториями
       switchModule(mod) {
         this.currentModule = mod;
 
-        // Обновляем 2D HUD кнопки
         document.querySelectorAll('[data-mod-btn]').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.modBtn === mod);
         });
 
-        // Показываем/скрываем 3D сцены
         const modBio = document.getElementById('module-biology');
         const modChem = document.getElementById('module-chemistry');
         const modQuiz = document.getElementById('module-quiz');
@@ -636,12 +767,10 @@
         modChem.setAttribute('visible', mod === 'chemistry');
         modQuiz.setAttribute('visible', mod === 'quiz');
 
-        // Переключаем быструю панель подмодулей в 2D HUD
         document.getElementById('hud-bio-controls').classList.toggle('hidden', mod !== 'biology');
         document.getElementById('hud-chem-controls').classList.toggle('hidden', mod !== 'chemistry');
         document.getElementById('hud-quiz-controls').classList.toggle('hidden', mod !== 'quiz');
 
-        // Обновляем 3D навигационные кнопки в самой сцене
         ['biology', 'chemistry', 'quiz'].forEach(m => {
           const btnEl = document.getElementById(`vr-nav-${m}`);
           if (btnEl) {
@@ -658,7 +787,6 @@
         }
       },
 
-      // Обработка кликов по любым 3D-объектам в VR и на экране
       handle3DAction(action, payload, el) {
         if (action === 'switch-module') {
           this.switchModule(payload);
@@ -675,12 +803,10 @@
         }
       },
 
-      // --- МОДУЛЬ 1: БИОЛОГИЯ ---
       selectOrganelle(orgId) {
         const data = BIO_ORGANELLES[orgId];
         if (!data) return;
 
-        // Обновляем голографическую 3D-панель описания в сцене
         const panel = document.getElementById('bio-info-panel');
         if (panel) {
           panel.setAttribute('holo-card', {
@@ -692,21 +818,18 @@
           });
         }
 
-        // Обновляем 2D HUD инфо-блок
         this.updateHudInfo(data.name, data.subtitle, data.description, data.accent);
 
-        // Подсвечиваем активную кнопку в 2D HUD
         document.querySelectorAll('[data-org-btn]').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.orgBtn === orgId);
         });
       },
 
-      // --- МОДУЛЬ 2: ХИМИЯ (ПОСТРОЕНИЕ 3D-МОЛЕКУЛ) ---
+      // --- МОДУЛЬ 2: ХИМИЯ (ПОСТРОЕНИЕ 9 РАЗЛИЧНЫХ 3D-МОЛЕКУЛ) ---
       buildChemistryModels() {
         const holder = document.getElementById('molecule-stage');
         if (!holder) return;
 
-        // Вспомогательная функция создания атома CPK
         const createAtom = (x, y, z, radius, colorHex) => {
           const s = document.createElement('a-sphere');
           s.setAttribute('position', `${x} ${y} ${z}`);
@@ -715,17 +838,17 @@
           return s;
         };
 
-        // Вспомогательная функция создания ковалентной связи между точками A и B
-        const createBond = (p1, p2, radius = 0.045, colorHex = '#cbd5e1', offset = 0) => {
+        const createBond = (p1, p2, radius = 0.042, colorHex = '#cbd5e1', offset = 0) => {
           const v1 = new THREE.Vector3(...p1);
           const v2 = new THREE.Vector3(...p2);
           const dir = new THREE.Vector3().subVectors(v2, v1);
           const len = dir.length();
           const mid = new THREE.Vector3().addVectors(v1, v2).multiplyScalar(0.5);
 
-          // Смещение для двойной связи
           if (offset !== 0) {
-            const perp = new THREE.Vector3(-dir.y, dir.x, 0).normalize().multiplyScalar(offset);
+            const perp = new THREE.Vector3(-dir.y, dir.x, 0);
+            if (perp.lengthSq() < 0.0001) perp.set(0, 0, 1);
+            perp.normalize().multiplyScalar(offset);
             mid.add(perp);
           }
 
@@ -735,7 +858,6 @@
           cyl.setAttribute('height', len);
           cyl.setAttribute('material', `color: ${colorHex}; metalness: 0.4; roughness: 0.3`);
 
-          // Выравнивание цилиндра по вектору связи
           const quat = new THREE.Quaternion().setFromUnitVectors(
             new THREE.Vector3(0, 1, 0),
             dir.clone().normalize()
@@ -745,7 +867,7 @@
           return cyl;
         };
 
-        // 1. ВОДА (H2O) — угол 104.5°
+        // 1. ВОДА (H2O)
         const molH2O = document.createElement('a-entity');
         molH2O.id = 'mol-h2o';
         const angleRad = THREE.MathUtils.degToRad(104.5 / 2);
@@ -754,14 +876,47 @@
         const h2 = [Math.sin(angleRad) * bondLen, -Math.cos(angleRad) * bondLen + 0.15, 0];
         const oPos = [0, 0.15, 0];
 
-        molH2O.appendChild(createAtom(...oPos, 0.32, '#ef4444')); // Кислород (красный)
-        molH2O.appendChild(createAtom(...h1, 0.2, '#f8fafc'));    // Водород (белый)
+        molH2O.appendChild(createAtom(...oPos, 0.32, '#ef4444'));
+        molH2O.appendChild(createAtom(...h1, 0.2, '#f8fafc'));
         molH2O.appendChild(createAtom(...h2, 0.2, '#f8fafc'));
         molH2O.appendChild(createBond(oPos, h1));
         molH2O.appendChild(createBond(oPos, h2));
         holder.appendChild(molH2O);
 
-        // 2. МЕТАН (CH4) — правильный тетраэдр (109.5°)
+        // 2. УГЛЕКИСЛЫЙ ГАЗ (CO2) — линейная молекула O=C=O
+        const molCO2 = document.createElement('a-entity');
+        molCO2.id = 'mol-co2';
+        molCO2.setAttribute('visible', 'false');
+        const cCO2 = [0, 0, 0];
+        const oLeft = [-0.78, 0, 0];
+        const oRight = [0.78, 0, 0];
+        molCO2.appendChild(createAtom(...cCO2, 0.28, '#334155'));
+        molCO2.appendChild(createAtom(...oLeft, 0.26, '#ef4444'));
+        molCO2.appendChild(createAtom(...oRight, 0.26, '#ef4444'));
+        // Двойные связи
+        molCO2.appendChild(createBond(cCO2, oLeft, 0.032, '#94a3b8', 0.055));
+        molCO2.appendChild(createBond(cCO2, oLeft, 0.032, '#94a3b8', -0.055));
+        molCO2.appendChild(createBond(cCO2, oRight, 0.032, '#94a3b8', 0.055));
+        molCO2.appendChild(createBond(cCO2, oRight, 0.032, '#94a3b8', -0.055));
+        holder.appendChild(molCO2);
+
+        // 3. АММИАК (NH3) — тригональная пирамида
+        const molNH3 = document.createElement('a-entity');
+        molNH3.id = 'mol-nh3';
+        molNH3.setAttribute('visible', 'false');
+        const nPos = [0, 0.25, 0];
+        const rNH = 0.65;
+        const yNH = -0.25;
+        molNH3.appendChild(createAtom(...nPos, 0.3, '#3b82f6')); // Азот (синий)
+        for (let i = 0; i < 3; i++) {
+          const ang = (i * 2 * Math.PI) / 3;
+          const hp = [Math.cos(ang) * rNH, yNH, Math.sin(ang) * rNH];
+          molNH3.appendChild(createAtom(...hp, 0.19, '#f8fafc'));
+          molNH3.appendChild(createBond(nPos, hp));
+        }
+        holder.appendChild(molNH3);
+
+        // 4. МЕТАН (CH4) — правильный тетраэдр
         const molCH4 = document.createElement('a-entity');
         molCH4.id = 'mol-ch4';
         molCH4.setAttribute('visible', 'false');
@@ -774,14 +929,41 @@
           [-0.4714, -0.3333, -0.8165]
         ].map(v => v.map(c => c * tetScale));
 
-        molCH4.appendChild(createAtom(...cPos, 0.3, '#334155')); // Углерод (темно-серый)
+        molCH4.appendChild(createAtom(...cPos, 0.3, '#334155'));
         tetCoords.forEach(hp => {
           molCH4.appendChild(createAtom(...hp, 0.19, '#f8fafc'));
           molCH4.appendChild(createBond(cPos, hp));
         });
         holder.appendChild(molCH4);
 
-        // 3. БЕНЗОЛ (C6H6) — плоское ароматическое кольцо
+        // 5. ЭТАНОЛ (C2H5OH)
+        const molEthanol = document.createElement('a-entity');
+        molEthanol.id = 'mol-c2h5oh';
+        molEthanol.setAttribute('visible', 'false');
+        const c1 = [-0.55, -0.1, 0];
+        const c2 = [0.15, 0.15, 0];
+        const oEth = [0.78, -0.15, 0];
+        const hOth = [1.15, 0.12, 0.1];
+        const hC1a = [-0.95, 0.32, 0.25];
+        const hC1b = [-0.95, -0.32, -0.35];
+        const hC1c = [-0.55, -0.58, 0.45];
+        const hC2a = [0.15, 0.62, 0.38];
+        const hC2b = [0.15, 0.55, -0.42];
+
+        molEthanol.appendChild(createAtom(...c1, 0.25, '#334155'));
+        molEthanol.appendChild(createAtom(...c2, 0.25, '#334155'));
+        molEthanol.appendChild(createAtom(...oEth, 0.24, '#ef4444'));
+        [hOth, hC1a, hC1b, hC1c, hC2a, hC2b].forEach(hp => {
+          molEthanol.appendChild(createAtom(...hp, 0.15, '#f8fafc'));
+        });
+        molEthanol.appendChild(createBond(c1, c2));
+        molEthanol.appendChild(createBond(c2, oEth));
+        molEthanol.appendChild(createBond(oEth, hOth, 0.035));
+        [hC1a, hC1b, hC1c].forEach(hp => molEthanol.appendChild(createBond(c1, hp, 0.035)));
+        [hC2a, hC2b].forEach(hp => molEthanol.appendChild(createBond(c2, hp, 0.035)));
+        holder.appendChild(molEthanol);
+
+        // 6. БЕНЗОЛ (C6H6)
         const molC6H6 = document.createElement('a-entity');
         molC6H6.id = 'mol-c6h6';
         molC6H6.setAttribute('visible', 'false');
@@ -802,7 +984,6 @@
           molC6H6.appendChild(createAtom(...hPts[i], 0.15, '#f8fafc'));
           molC6H6.appendChild(createBond(cPts[i], hPts[i], 0.035));
 
-          // Чередующиеся одинарные и двойные связи
           if (i % 2 === 0) {
             molC6H6.appendChild(createBond(cPts[i], cPts[next], 0.032, '#94a3b8', 0.045));
             molC6H6.appendChild(createBond(cPts[i], cPts[next], 0.032, '#94a3b8', -0.045));
@@ -812,7 +993,79 @@
         }
         holder.appendChild(molC6H6);
 
-        // 4. ДВОЙНАЯ СПИРАЛЬ ДНК (DNA)
+        // 7. ГЛЮКОЗА (C6H12O6) — пиранозное кольцо
+        const molGlucose = document.createElement('a-entity');
+        molGlucose.id = 'mol-c6h12o6';
+        molGlucose.setAttribute('visible', 'false');
+        const ringR = 0.64;
+        const ringPts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          const zOff = (i % 2 === 0 ? 0.08 : -0.08);
+          ringPts.push([Math.cos(a) * ringR, Math.sin(a) * ringR, zOff]);
+        }
+        for (let i = 0; i < 6; i++) {
+          const next = (i + 1) % 6;
+          // Индекс 0 — кислород в цикле (красный), остальные 5 — углерод
+          const isO = (i === 0);
+          molGlucose.appendChild(createAtom(...ringPts[i], isO ? 0.21 : 0.2, isO ? '#ef4444' : '#334155'));
+          molGlucose.appendChild(createBond(ringPts[i], ringPts[next], 0.038));
+
+          if (!isO) {
+            // Боковые гидроксильные группы (-OH)
+            const a = (i * Math.PI) / 3;
+            const ohPos = [Math.cos(a) * 1.08, Math.sin(a) * 1.08, (i % 2 === 0 ? -0.25 : 0.25)];
+            const hPos = [Math.cos(a) * 1.32, Math.sin(a) * 1.32, (i % 2 === 0 ? -0.35 : 0.35)];
+            molGlucose.appendChild(createAtom(...ohPos, 0.16, '#ef4444'));
+            molGlucose.appendChild(createAtom(...hPos, 0.11, '#f8fafc'));
+            molGlucose.appendChild(createBond(ringPts[i], ohPos, 0.03));
+            molGlucose.appendChild(createBond(ohPos, hPos, 0.025));
+          }
+        }
+        holder.appendChild(molGlucose);
+
+        // 8. АТФ (АДЕНОЗИНТРИФОСФАТ) — Аденин + Рибоза + 3 фосфатные группы
+        const molATP = document.createElement('a-entity');
+        molATP.id = 'mol-atp';
+        molATP.setAttribute('visible', 'false');
+        // Три фосфатных центра (оранжевый фосфор + кислороды)
+        const pCoords = [[-0.95, 0.15, 0], [-0.45, -0.1, 0.1], [0.05, 0.15, 0]];
+        pCoords.forEach((p, idx) => {
+          molATP.appendChild(createAtom(...p, 0.2, '#f97316')); // Фосфор (оранжевый)
+          molATP.appendChild(createAtom(p[0], p[1] + 0.32, p[2] + 0.15, 0.14, '#ef4444'));
+          molATP.appendChild(createAtom(p[0], p[1] - 0.32, p[2] - 0.15, 0.14, '#ef4444'));
+          molATP.appendChild(createBond(p, [p[0], p[1] + 0.32, p[2] + 0.15], 0.028));
+          molATP.appendChild(createBond(p, [p[0], p[1] - 0.32, p[2] - 0.15], 0.028));
+          if (idx < 2) {
+            const bridgeO = [(p[0] + pCoords[idx + 1][0]) / 2, 0.02, 0.05];
+            molATP.appendChild(createAtom(...bridgeO, 0.14, '#ef4444'));
+            molATP.appendChild(createBond(p, bridgeO, 0.032, '#facc15'));
+            molATP.appendChild(createBond(bridgeO, pCoords[idx + 1], 0.032, '#facc15'));
+          }
+        });
+        // Рибоза (5-членное кольцо)
+        const ribCenter = [0.55, 0, 0];
+        const ribPts = [];
+        for (let i = 0; i < 5; i++) {
+          const a = (i * 2 * Math.PI) / 5;
+          ribPts.push([ribCenter[0] + Math.cos(a) * 0.28, Math.sin(a) * 0.28, 0]);
+        }
+        molATP.appendChild(createBond(pCoords[2], ribPts[2], 0.032));
+        for (let i = 0; i < 5; i++) {
+          molATP.appendChild(createAtom(...ribPts[i], 0.13, i === 0 ? '#ef4444' : '#334155'));
+          molATP.appendChild(createBond(ribPts[i], ribPts[(i + 1) % 5], 0.028));
+        }
+        // Аденин (азотистое основание — синие атомы азота)
+        const adeCenter = [1.05, 0.22, 0];
+        molATP.appendChild(createBond(ribPts[0], [0.85, 0.15, 0], 0.03));
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          const pt = [adeCenter[0] + Math.cos(a) * 0.25, adeCenter[1] + Math.sin(a) * 0.25, 0];
+          molATP.appendChild(createAtom(...pt, 0.12, i % 2 === 0 ? '#3b82f6' : '#334155'));
+        }
+        holder.appendChild(molATP);
+
+        // 9. ДВОЙНАЯ СПИРАЛЬ ДНК (DNA)
         const molDNA = document.createElement('a-entity');
         molDNA.id = 'mol-dna';
         molDNA.setAttribute('visible', 'false');
@@ -827,11 +1080,9 @@
           const pA = [Math.cos(angle) * radiusDNA, y, Math.sin(angle) * radiusDNA];
           const pB = [Math.cos(angle + Math.PI) * radiusDNA, y, Math.sin(angle + Math.PI) * radiusDNA];
 
-          // Сахарофосфатный остов
           molDNA.appendChild(createAtom(...pA, 0.09, '#a855f7'));
           molDNA.appendChild(createAtom(...pB, 0.09, '#3b82f6'));
 
-          // Перемычка водородных связей между основаниями
           const colBase = baseColors[i % baseColors.length];
           molDNA.appendChild(createBond(pA, pB, 0.028, colBase));
 
@@ -852,7 +1103,7 @@
         const data = CHEM_MOLECULES[molId];
         if (!data) return;
 
-        ['h2o', 'ch4', 'c6h6', 'dna'].forEach(id => {
+        Object.keys(CHEM_MOLECULES).forEach(id => {
           const el = document.getElementById(`mol-${id}`);
           if (el) el.setAttribute('visible', id === molId);
         });
@@ -991,7 +1242,6 @@
         this.renderQuizQuestion();
       },
 
-      // Синхронизация карточки информации в 2D HUD (для удобства чтения с телефона/ПК)
       updateHudInfo(title, subtitle, body, accent) {
         const titleEl = document.getElementById('hud-info-title');
         const subEl = document.getElementById('hud-info-sub');
@@ -1007,7 +1257,6 @@
         if (cardEl) cardEl.style.borderColor = accent;
       },
 
-      // Поддержка вращения 3D-моделей свайпом или перетаскиванием мыши
       setupDragRotation() {
         let isDragging = false;
         let prevX = 0;
@@ -1065,7 +1314,6 @@
       }
     };
 
-    // UI Хелперы для 2D оверлея
     function toggleGithubModal(show) {
       const modal = document.getElementById('github-modal');
       if (modal) modal.classList.toggle('hidden', !show);
@@ -1102,13 +1350,12 @@
 
 <body>
   <!-- =======================================================================
-       АДАПТИВНЫЙ 2D HUD-ИНТЕРФЕЙС (ПОВЕРХ 3D / VR СЦЕНЫ)
+       АДАПТИВНЫЙ 2D HUD-ИНТЕРФЕЙС
        ======================================================================= -->
   <div class="fixed inset-0 pointer-events-none z-40 flex flex-col justify-between p-3 sm:p-5">
 
     <!-- ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ -->
     <header class="flex flex-wrap items-center justify-between gap-2">
-      <!-- Логотип -->
       <div class="glass-panel hud-interactive pointer-events-auto px-3.5 py-2 rounded-2xl flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center text-base font-bold shadow-lg">
           🧬
@@ -1121,7 +1368,6 @@
         </div>
       </div>
 
-      <!-- Переключатель 3 лабораторий -->
       <nav class="glass-panel hud-interactive pointer-events-auto p-1.5 rounded-2xl flex items-center gap-1 sm:gap-1.5">
         <button data-mod-btn="biology" onclick="LabController.switchModule('biology')"
           class="glass-btn active px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5">
@@ -1129,15 +1375,14 @@
         </button>
         <button data-mod-btn="chemistry" onclick="LabController.switchModule('chemistry')"
           class="glass-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5">
-          <span>⚛️</span> <span>Молекулы</span>
+          <span>⚛️</span> <span>Молекулы (9)</span>
         </button>
         <button data-mod-btn="quiz" onclick="LabController.switchModule('quiz')"
           class="glass-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5">
-          <span>🧠</span> <span>VR-Квиз</span>
+          <span>🧠</span> <span>VR-Квиз (12)</span>
         </button>
       </nav>
 
-      <!-- Правые кнопки: Звук и GitHub Pages инструкция -->
       <div class="hud-interactive pointer-events-auto flex items-center gap-2">
         <button onclick="toggleSound()" title="Включить/выключить звук"
           class="glass-panel glass-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-sm">
@@ -1146,15 +1391,15 @@
         <button onclick="toggleGithubModal(true)"
           class="glass-panel glass-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-cyan-300 flex items-center gap-1.5">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-          <span class="hidden sm:inline">О проекте / GitHub</span>
+          <span class="hidden sm:inline">О проекте / Авторы</span>
         </button>
       </div>
     </header>
 
-    <!-- НИЖНЯЯ АДАПТИВНАЯ ПАНЕЛЬ (БЫСТРЫЙ ВЫБОР ОБЪЕКТОВ + КАРТОЧКА ТЕОРИИ) -->
+    <!-- НИЖНЯЯ АДАПТИВНАЯ ПАНЕЛЬ -->
     <div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-3 w-full pr-28 sm:pr-36">
 
-      <!-- Карточка научной справки (синхронизирована с 3D-голограммой) -->
+      <!-- Карточка научной справки -->
       <div id="hud-info-card" class="glass-panel hud-interactive pointer-events-auto rounded-2xl p-3.5 sm:p-4 max-w-md w-full border-l-4 border-cyan-400 transition-all">
         <div class="flex items-center justify-between gap-2 mb-1">
           <span id="hud-info-sub" class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-semibold">
@@ -1172,7 +1417,7 @@
         </p>
       </div>
 
-      <!-- Быстрые кнопки выбора внутри активного модуля -->
+      <!-- Быстрые кнопки выбора -->
       <div class="hud-interactive pointer-events-auto flex flex-col gap-2 max-w-full">
         <!-- Кнопки для Биологии -->
         <div id="hud-bio-controls" class="glass-panel p-1.5 rounded-2xl flex flex-wrap gap-1.5">
@@ -1183,12 +1428,17 @@
           <button data-org-btn="lysosome" onclick="LabController.selectOrganelle('lysosome')" class="glass-btn px-2.5 py-1.5 rounded-xl text-xs font-medium">🟢 Лизосома</button>
         </div>
 
-        <!-- Кнопки для Химии -->
-        <div id="hud-chem-controls" class="glass-panel p-1.5 rounded-2xl hidden flex-wrap items-center gap-1.5">
-          <button data-mol-btn="h2o" onclick="LabController.selectMolecule('h2o')" class="glass-btn active px-2.5 py-1.5 rounded-xl text-xs font-medium">💧 H₂O</button>
-          <button data-mol-btn="ch4" onclick="LabController.selectMolecule('ch4')" class="glass-btn px-2.5 py-1.5 rounded-xl text-xs font-medium">🔥 CH₄</button>
-          <button data-mol-btn="c6h6" onclick="LabController.selectMolecule('c6h6')" class="glass-btn px-2.5 py-1.5 rounded-xl text-xs font-medium">⬡ C₆H₆</button>
-          <button data-mol-btn="dna" onclick="LabController.selectMolecule('dna')" class="glass-btn px-2.5 py-1.5 rounded-xl text-xs font-medium">🧬 ДНК</button>
+        <!-- Кнопки для Химии (9 молекул + масштаб) -->
+        <div id="hud-chem-controls" class="glass-panel p-1.5 rounded-2xl hidden flex-wrap items-center gap-1.5 max-w-xl">
+          <button data-mol-btn="h2o" onclick="LabController.selectMolecule('h2o')" class="glass-btn active px-2 py-1 rounded-xl text-xs font-medium">💧 H₂O</button>
+          <button data-mol-btn="co2" onclick="LabController.selectMolecule('co2')" class="glass-btn px-2 py-1 rounded-xl text-xs font-medium">🫧 CO₂</button>
+          <button data-mol-btn="nh3" onclick="LabController.selectMolecule('nh3')" class="glass-btn px-2 py-1 rounded-xl text-xs font-medium">🔷 NH₃</button>
+          <button data-mol-btn="ch4" onclick="LabController.selectMolecule('ch4')" class="glass-btn px-2 py-1 rounded-xl text-xs font-medium">🔥 CH₄</button>
+          <button data-mol-btn="c2h5oh" onclick="LabController.selectMolecule('c2h5oh')" class="glass-btn px-2 py-1 rounded-xl text-xs font-medium">🧪 C₂H₅OH</button>
+          <button data-mol-btn="c6h6" onclick="LabController.selectMolecule('c6h6')" class="glass-btn px-2 py-1 rounded-xl text-xs font-medium">⬡ C₆H₆</button>
+          <button data-mol-btn="c6h12o6" onclick="LabController.selectMolecule('c6h12o6')" class="glass-btn px-2 py-1 rounded-xl text-xs font-medium">🍯 Глюкоза</button>
+          <button data-mol-btn="atp" onclick="LabController.selectMolecule('atp')" class="glass-btn px-2 py-1 rounded-xl text-xs font-medium">⚡ АТФ</button>
+          <button data-mol-btn="dna" onclick="LabController.selectMolecule('dna')" class="glass-btn px-2 py-1 rounded-xl text-xs font-medium">🧬 ДНК</button>
           <div class="h-4 w-[1px] bg-slate-600 mx-0.5"></div>
           <button onclick="LabController.changeMoleculeScale(0.15)" class="glass-btn px-2 py-1 rounded-lg text-xs font-bold">+</button>
           <button onclick="LabController.changeMoleculeScale(-0.15)" class="glass-btn px-2 py-1 rounded-lg text-xs font-bold">−</button>
@@ -1203,37 +1453,44 @@
   </div>
 
   <!-- =======================================================================
-       МОДАЛЬНОЕ ОКНО: ИНСТРУКЦИЯ ПО УПРАВЛЕНИЮ И ДЕПЛОЮ НА GITHUB PAGES
+       МОДАЛЬНОЕ ОКНО: АВТОРЫ И ИНСТРУКЦИЯ ПО GITHUB PAGES
        ======================================================================= -->
   <div id="github-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 border border-cyan-500/40 shadow-2xl">
       <div class="flex items-center justify-between pb-4 border-b border-slate-700/70">
         <div class="flex items-center gap-3">
           <span class="text-2xl">🚀</span>
-          <h2 class="text-lg sm:text-xl font-bold text-white">Запуск в VR и публикация на GitHub Pages</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-white">О проекте BioChem VR и публикация</h2>
         </div>
         <button onclick="toggleGithubModal(false)" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">✕</button>
       </div>
 
       <div class="space-y-5 mt-5 text-sm text-slate-300 leading-relaxed">
+        <!-- Блок авторских прав -->
+        <div class="bg-gradient-to-r from-cyan-950/80 to-purple-950/80 border border-cyan-400/40 rounded-2xl p-4 text-center">
+          <p class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1">© 2026 Все права защищены</p>
+          <p class="text-base sm:text-lg font-extrabold text-white tracking-wide">
+            Авторы проекта: Ростислав • Дмитрий • Темирлан
+          </p>
+        </div>
+
         <!-- Управление -->
         <div>
           <h3 class="text-cyan-400 font-semibold text-base mb-2">🎮 Как управлять на разных устройствах:</h3>
           <ul class="space-y-1.5 list-disc list-inside text-slate-300">
-            <li><strong class="text-white">VR-шлемы (Meta Quest 2/3, Pico 4, Valve Index):</strong> нажмите синюю кнопку <span class="text-cyan-300 font-semibold">VR</span> в правом нижнем углу. Используйте лазерные лучи контроллеров (курок) или просто задержите взгляд на объекте на 1.2 секунды.</li>
-            <li><strong class="text-white">Смартфон / Google Cardboard:</strong> поворачивайте телефон в пространстве (работает гироскоп) или вращайте модели пальцем по экрану.</li>
+            <li><strong class="text-white">VR-шлемы (Meta Quest 2/3, Pico 4, Valve Index):</strong> нажмите синюю кнопку <span class="text-cyan-300 font-semibold">VR</span> в правом нижнем углу. Используйте лазерные лучи контроллеров или задержите взгляд на объекте на 1.2 сек.</li>
+            <li><strong class="text-white">Смартфон / Google Cardboard:</strong> поворачивайте телефон в пространстве (работает гироскоп) или вращайте модели пальцем.</li>
             <li><strong class="text-white">Компьютер (ПК):</strong> осмотр мышью, перемещение клавишами <code class="bg-slate-800 px-1.5 py-0.5 rounded text-cyan-300">W A S D</code>, клик по объектам левой кнопкой мыши.</li>
           </ul>
         </div>
 
         <!-- GitHub Pages -->
         <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4">
-          <h3 class="text-purple-400 font-semibold text-base mb-2">📦 Как залить этот сайт на GitHub Pages за 1 минуту:</h3>
+          <h3 class="text-purple-400 font-semibold text-base mb-2">📦 Как залить этот сайт на GitHub Pages:</h3>
           <ol class="space-y-2 list-decimal list-inside text-slate-300">
-            <li>Создайте новый публичный репозиторий на <span class="text-white font-medium">github.com</span> (например, <code class="text-cyan-300">biochem-vr</code>).</li>
-            <li>Загрузите этот единственный файл под именем <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-400">index.html</code> в корень репозитория.</li>
-            <li>Откройте <strong class="text-white">Settings → Pages</strong>, в разделе <em>Build and deployment</em> выберите ветку <code class="text-cyan-300">main</code> и нажмите <strong class="text-white">Save</strong>.</li>
-            <li>Через ~40 секунд сайт станет доступен по HTTPS-ссылке <code class="text-emerald-400">https://ваш-ник.github.io/biochem-vr/</code> (HTTPS обязателен для работы WebXR в VR-шлемах!).</li>
+            <li>Создайте публичный репозиторий на <span class="text-white font-medium">github.com</span>.</li>
+            <li>Загрузите этот файл под именем <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-400">index.html</code>.</li>
+            <li>Откройте <strong class="text-white">Settings → Pages</strong>, выберите ветку <code class="text-cyan-300">main</code> и нажмите <strong class="text-white">Save</strong>.</li>
           </ol>
         </div>
       </div>
@@ -1257,16 +1514,15 @@
     webxr="optionalFeatures: local-floor, bounded-floor, hand-tracking"
     lab-environment>
 
-    <!-- ОСВЕЩЕНИЕ ОРБИТАЛЬНОЙ ЛАБОРАТОРИИ -->
+    <!-- ОСВЕЩЕНИЕ -->
     <a-light type="ambient" color="#93c5fd" intensity="0.65"></a-light>
     <a-light type="point" position="0 4.5 1.5" color="#38bdf8" intensity="1.4" distance="18"></a-light>
     <a-light type="point" position="-3.5 2.5 -2" color="#c084fc" intensity="1.1" distance="14"></a-light>
     <a-light type="point" position="3.5 2.2 -2" color="#34d399" intensity="0.9" distance="14"></a-light>
 
-    <!-- КАМЕРА И УНИВЕРСАЛЬНОЕ УПРАВЛЕНИЕ (ПК + СМАРТФОН + VR КОНТРОЛЛЕРЫ + КУРСОР ПО ВЗГЛЯДУ) -->
+    <!-- КАМЕРА И УПРАВЛЕНИЕ -->
     <a-entity id="camera-rig" position="0 0 0">
       <a-camera position="0 1.6 0" look-controls="magicWindowTrackingEnabled: true" wasd-controls="acceleration: 18">
-        <!-- Fuse-курсор по взгляду (работает в Cardboard, Quest без контроллеров и на ПК) -->
         <a-cursor
           fuse="true"
           fuse-timeout="1200"
@@ -1278,7 +1534,6 @@
         </a-cursor>
       </a-camera>
 
-      <!-- Лазерные контроллеры для Meta Quest / Pico / HTC Vive / Windows MR -->
       <a-entity laser-controls="hand: left" raycaster="objects: .clickable; far: 12" line="color: #38bdf8; opacity: 0.75"></a-entity>
       <a-entity laser-controls="hand: right" raycaster="objects: .clickable; far: 12" line="color: #a855f7; opacity: 0.75"></a-entity>
     </a-entity>
@@ -1290,7 +1545,19 @@
       <a-cylinder radius="1.14" height="0.04" position="0 0.01 0" material="color: #0f172a; metalness: 0.7; roughness: 0.2"></a-cylinder>
     </a-entity>
 
-    <!-- ВЕРХНЯЯ 3D-НАВИГАЦИЯ ВНУТРИ VR-ПРОСТРАНСТВА -->
+    <!-- =====================================================================
+         ГОЛОГРАФИЧЕСКАЯ АВТОРСКАЯ ПЛИТА НА ПОЛУ: РОСТИСЛАВ, ДМИТРИЙ, ТЕМИРЛАН
+         ===================================================================== -->
+    <a-plane
+      position="0 0.015 -0.95"
+      rotation="-90 0 0"
+      width="2.4"
+      height="0.6"
+      material="shader: flat; transparent: true"
+      floor-credits>
+    </a-plane>
+
+    <!-- ВЕРХНЯЯ 3D-НАВИГАЦИЯ -->
     <a-entity position="0 2.85 -2.8" rotation="10 0 0">
       <a-plane id="vr-nav-biology" class="clickable" position="-1.15 0 0" width="1.05" height="0.34"
         holo-card="width: 512; height: 160; title: 🦠 1. Клетка; isButton: true; state: hover"
@@ -1310,22 +1577,17 @@
          МОДУЛЬ 1: СТРОЕНИЕ ЭУКАРИОТИЧЕСКОЙ КЛЕТКИ (БИОЛОГИЯ)
          ===================================================================== -->
     <a-entity id="module-biology" visible="true">
-      <!-- Центральная 3D-модель клетки -->
       <a-entity id="cell-model-group" position="-0.75 1.55 -2.7" auto-spin="speedY: 0.25; speedX: 0.05">
-
-        <!-- Внешняя полупрозрачная плазматическая мембрана -->
         <a-sphere radius="1.05" material="color: #38bdf8; transparent: true; opacity: 0.16; side: double; roughness: 0.15; metalness: 0.1"></a-sphere>
         <a-torus radius="1.05" radius-tubular="0.008" rotation="75 15 0" material="color: #38bdf8; shader: flat; opacity: 0.45"></a-torus>
 
-        <!-- 1. ЯДРО И ЯДРЫШКО -->
+        <!-- ЯДРО -->
         <a-entity class="clickable" position="0 0.05 0" vr-interactable="action: select-organelle; payload: nucleus; hoverScale: 1.12">
-          <!-- Ядерная оболочка -->
           <a-sphere radius="0.36" material="color: #9333ea; transparent: true; opacity: 0.65; roughness: 0.3"></a-sphere>
-          <!-- Плотное ядрышко внутри -->
           <a-sphere radius="0.14" position="0.06 0.04 0.05" material="color: #f3e8ff; emissive: #a855f7; emissiveIntensity: 0.6"></a-sphere>
         </a-entity>
 
-        <!-- 2. МИТОХОНДРИИ (Энергетические станции) -->
+        <!-- МИТОХОНДРИИ -->
         <a-entity class="clickable" position="0.52 0.28 0.25" rotation="25 40 -30"
           vr-interactable="action: select-organelle; payload: mitochondria; hoverScale: 1.18">
           <a-capsule radius="0.11" length="0.24" material="color: #f97316; emissive: #ea580c; emissiveIntensity: 0.25; roughness: 0.3"></a-capsule>
@@ -1337,7 +1599,7 @@
           <a-capsule radius="0.1" length="0.22" material="color: #f97316; emissive: #ea580c; emissiveIntensity: 0.25; roughness: 0.3"></a-capsule>
         </a-entity>
 
-        <!-- 3. АППАРАТ ГОЛЬДЖИ (Стопка мембранных цистерн) -->
+        <!-- АППАРАТ ГОЛЬДЖИ -->
         <a-entity class="clickable" position="-0.48 0.36 -0.2" rotation="15 -25 20"
           vr-interactable="action: select-organelle; payload: golgi; hoverScale: 1.16">
           <a-torus radius="0.19" radius-tubular="0.024" arc="190" position="0 0.07 0" material="color: #eab308"></a-torus>
@@ -1345,7 +1607,7 @@
           <a-torus radius="0.17" radius-tubular="0.024" arc="180" position="0 -0.07 0" material="color: #ca8a04"></a-torus>
         </a-entity>
 
-        <!-- 4. ЛИЗОСОМЫ -->
+        <!-- ЛИЗОСОМЫ -->
         <a-sphere class="clickable" position="0.45 -0.38 -0.25" radius="0.12"
           material="color: #10b981; emissive: #059669; emissiveIntensity: 0.3"
           vr-interactable="action: select-organelle; payload: lysosome; hoverScale: 1.2">
@@ -1355,7 +1617,7 @@
           vr-interactable="action: select-organelle; payload: lysosome; hoverScale: 1.2">
         </a-sphere>
 
-        <!-- 5. РИБОСОМЫ (Кластеры синтеза белка) -->
+        <!-- РИБОСОМЫ -->
         <a-entity class="clickable" position="0.22 0.56 -0.28"
           vr-interactable="action: select-organelle; payload: ribosomes; hoverScale: 1.25">
           <a-sphere radius="0.048" position="0 0 0" material="color: #22d3ee; emissive: #06b6d4; emissiveIntensity: 0.5"></a-sphere>
@@ -1365,12 +1627,10 @@
         </a-entity>
       </a-entity>
 
-      <!-- Голографическая панель описания органеллы справа -->
       <a-plane id="bio-info-panel" position="1.15 1.62 -2.5" rotation="0 -22 0" width="1.85" height="0.95"
         holo-card="width: 1024; height: 520; title: Клеточное ядро; subtitle: Центр управления; body: Загрузка данных...; badge: БИОЛОГИЯ">
       </a-plane>
 
-      <!-- 3D-кнопки быстрого выбора органелл под голограммой -->
       <a-entity position="1.15 0.92 -2.45" rotation="-12 -22 0">
         <a-plane class="clickable" position="-0.62 0 0" width="0.58" height="0.22"
           holo-card="width: 380; height: 140; title: Ядро; isButton: true; accent: #a855f7"
@@ -1388,48 +1648,67 @@
     </a-entity>
 
     <!-- =====================================================================
-         МОДУЛЬ 2: МОЛЕКУЛЯРНЫЕ СТРУКТУРЫ (ХИМИЯ)
+         МОДУЛЬ 2: МОЛЕКУЛЯРНЫЕ СТРУКТУРЫ (ХИМИЯ — 9 МОЛЕКУЛ)
          ===================================================================== -->
     <a-entity id="module-chemistry" visible="false">
-      <!-- Сцена для 3D-молекул -->
       <a-entity id="molecule-stage" position="-0.75 1.55 -2.7" auto-spin="speedY: 0.45; speedX: 0.12"></a-entity>
 
-      <!-- Голографическая панель описания молекулы -->
-      <a-plane id="chem-info-panel" position="1.15 1.65 -2.5" rotation="0 -22 0" width="1.85" height="0.95"
+      <a-plane id="chem-info-panel" position="1.15 1.72 -2.5" rotation="0 -22 0" width="1.85" height="0.92"
         holo-card="width: 1024; height: 520; title: Вода (H₂O); subtitle: Полярная молекула; body: Загрузка...; badge: ХИМИЯ">
       </a-plane>
 
-      <!-- 3D-кнопки выбора молекул в VR -->
+      <!-- Двухрядная 3D-панель выбора всех 9 молекул в VR -->
       <a-entity position="1.15 0.94 -2.45" rotation="-12 -22 0">
-        <a-plane class="clickable" position="-0.69 0 0" width="0.43" height="0.22"
-          holo-card="width: 300; height: 140; title: H₂O; isButton: true; accent: #38bdf8"
+        <!-- Ряд 1 (5 молекул) -->
+        <a-plane class="clickable" position="-0.72 0.11 0" width="0.34" height="0.18"
+          holo-card="width: 260; height: 130; title: H₂O; isButton: true; accent: #38bdf8"
           vr-interactable="action: select-molecule; payload: h2o">
         </a-plane>
-        <a-plane class="clickable" position="-0.23 0 0" width="0.43" height="0.22"
-          holo-card="width: 300; height: 140; title: CH₄; isButton: true; accent: #94a3b8"
+        <a-plane class="clickable" position="-0.36 0.11 0" width="0.34" height="0.18"
+          holo-card="width: 260; height: 130; title: CO₂; isButton: true; accent: #ef4444"
+          vr-interactable="action: select-molecule; payload: co2">
+        </a-plane>
+        <a-plane class="clickable" position="0 0.11 0" width="0.34" height="0.18"
+          holo-card="width: 260; height: 130; title: NH₃; isButton: true; accent: #3b82f6"
+          vr-interactable="action: select-molecule; payload: nh3">
+        </a-plane>
+        <a-plane class="clickable" position="0.36 0.11 0" width="0.34" height="0.18"
+          holo-card="width: 260; height: 130; title: CH₄; isButton: true; accent: #94a3b8"
           vr-interactable="action: select-molecule; payload: ch4">
         </a-plane>
-        <a-plane class="clickable" position="0.23 0 0" width="0.43" height="0.22"
-          holo-card="width: 300; height: 140; title: C₆H₆; isButton: true; accent: #f43f5e"
+        <a-plane class="clickable" position="0.72 0.11 0" width="0.34" height="0.18"
+          holo-card="width: 260; height: 130; title: C₂H₅OH; isButton: true; accent: #10b981"
+          vr-interactable="action: select-molecule; payload: c2h5oh">
+        </a-plane>
+
+        <!-- Ряд 2 (4 сложные молекулы) -->
+        <a-plane class="clickable" position="-0.63 -0.11 0" width="0.4" height="0.18"
+          holo-card="width: 300; height: 130; title: Бензол; isButton: true; accent: #f43f5e"
           vr-interactable="action: select-molecule; payload: c6h6">
         </a-plane>
-        <a-plane class="clickable" position="0.69 0 0" width="0.43" height="0.22"
-          holo-card="width: 300; height: 140; title: ДНК; isButton: true; accent: #c084fc"
+        <a-plane class="clickable" position="-0.21 -0.11 0" width="0.4" height="0.18"
+          holo-card="width: 300; height: 130; title: Глюкоза; isButton: true; accent: #eab308"
+          vr-interactable="action: select-molecule; payload: c6h12o6">
+        </a-plane>
+        <a-plane class="clickable" position="0.21 -0.11 0" width="0.4" height="0.18"
+          holo-card="width: 300; height: 130; title: АТФ; isButton: true; accent: #f97316"
+          vr-interactable="action: select-molecule; payload: atp">
+        </a-plane>
+        <a-plane class="clickable" position="0.63 -0.11 0" width="0.4" height="0.18"
+          holo-card="width: 300; height: 130; title: ДНК; isButton: true; accent: #c084fc"
           vr-interactable="action: select-molecule; payload: dna">
         </a-plane>
       </a-entity>
     </a-entity>
 
     <!-- =====================================================================
-         МОДУЛЬ 3: ИНТЕРАКТИВНЫЙ VR-КВИЗ (ПРОВЕРКА ЗНАНИЙ)
+         МОДУЛЬ 3: ИНТЕРАКТИВНЫЙ VR-КВИЗ (12 ВОПРОСОВ)
          ===================================================================== -->
     <a-entity id="module-quiz" visible="false">
-      <!-- Центральная голографическая панель с вопросом -->
       <a-plane id="quiz-question-panel" position="0 1.95 -2.7" width="2.3" height="0.88"
         holo-card="width: 1150; height: 440; title: Вопрос 1; subtitle: Тест; body: Загрузка вопроса...; badge: КВИЗ">
       </a-plane>
 
-      <!-- 4 интерактивные 3D-кнопки вариантов ответа -->
       <a-entity position="0 1.15 -2.6" rotation="-8 0 0">
         <a-plane id="quiz-opt-0" class="clickable" position="-0.62 0.16 0" width="1.15" height="0.26"
           holo-card="width: 640; height: 150; title: A. Вариант 1; isButton: true"
@@ -1449,7 +1728,6 @@
         </a-plane>
       </a-entity>
 
-      <!-- Кнопка перехода к следующему вопросу -->
       <a-plane id="quiz-next-btn" class="clickable" visible="false" position="0 0.65 -2.5" rotation="-15 0 0" width="1.2" height="0.26"
         holo-card="width: 640; height: 140; title: Следующий вопрос →; isButton: true; accent: #a855f7"
         vr-interactable="action: quiz-next; payload: next">
