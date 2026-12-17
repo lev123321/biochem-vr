@@ -26,7 +26,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #050a14;
+      background-color: #030712;
       font-family: 'Inter', sans-serif;
       color: #f8fafc;
     }
@@ -49,27 +49,27 @@
     }
 
     .glass-panel {
-      background: rgba(10, 18, 36, 0.74);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      background: rgba(10, 18, 36, 0.76);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
     }
 
     .glass-btn {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.8);
       border: 1px solid rgba(148, 163, 184, 0.25);
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .glass-btn:hover {
-      background: rgba(30, 41, 59, 0.92);
-      border-color: rgba(56, 189, 248, 0.6);
+      background: rgba(30, 41, 59, 0.94);
+      border-color: rgba(56, 189, 248, 0.65);
       transform: translateY(-1px);
     }
     .glass-btn.active {
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.35), rgba(59, 130, 246, 0.35));
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.38), rgba(59, 130, 246, 0.38));
       border-color: #38bdf8;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.38);
       color: #ffffff;
     }
 
@@ -80,7 +80,7 @@
       background: rgba(15, 23, 42, 0.5);
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.45);
       border-radius: 3px;
     }
   </style>
@@ -99,7 +99,7 @@
         subtitle = '',
         body = '',
         accentColor = '#38bdf8',
-        bgColor = 'rgba(7, 15, 32, 0.92)',
+        bgColor = 'rgba(7, 15, 32, 0.94)',
         badge = '',
         isButton = false,
         state = 'default'
@@ -113,13 +113,13 @@
         let fillCol = bgColor;
         if (state === 'hover') {
           borderCol = '#7dd3fc';
-          fillCol = 'rgba(14, 34, 68, 0.96)';
+          fillCol = 'rgba(14, 34, 68, 0.97)';
         } else if (state === 'correct') {
           borderCol = '#22c55e';
-          fillCol = 'rgba(6, 46, 26, 0.95)';
+          fillCol = 'rgba(6, 46, 26, 0.96)';
         } else if (state === 'wrong') {
           borderCol = '#ef4444';
-          fillCol = 'rgba(58, 12, 18, 0.95)';
+          fillCol = 'rgba(58, 12, 18, 0.96)';
         }
 
         ctx.clearRect(0, 0, width, height);
@@ -134,7 +134,7 @@
         ctx.lineWidth = isButton ? 6 : 8;
         ctx.strokeStyle = borderCol;
         ctx.shadowColor = borderCol;
-        ctx.shadowBlur = 20;
+        ctx.shadowBlur = 22;
         ctx.stroke();
         ctx.restore();
 
@@ -201,9 +201,9 @@
         ctx.save();
         this.roundRect(ctx, 24, 24, width - 48, height - 48, 48);
         const grad = ctx.createLinearGradient(0, 0, width, height);
-        grad.addColorStop(0, 'rgba(6, 182, 212, 0.14)');
-        grad.addColorStop(0.5, 'rgba(15, 23, 42, 0.72)');
-        grad.addColorStop(1, 'rgba(168, 85, 247, 0.14)');
+        grad.addColorStop(0, 'rgba(6, 182, 212, 0.16)');
+        grad.addColorStop(0.5, 'rgba(15, 23, 42, 0.78)');
+        grad.addColorStop(1, 'rgba(168, 85, 247, 0.16)');
         ctx.fillStyle = grad;
         ctx.fill();
 
@@ -211,7 +211,7 @@
         ctx.lineWidth = 8;
         ctx.strokeStyle = '#38bdf8';
         ctx.shadowColor = '#06b6d4';
-        ctx.shadowBlur = 28;
+        ctx.shadowBlur = 30;
         ctx.stroke();
         ctx.restore();
 
@@ -219,13 +219,9 @@
         ctx.strokeStyle = '#a855f7';
         ctx.lineWidth = 10;
         const corner = 55;
-        // Левый верхний
         ctx.beginPath(); ctx.moveTo(48, 48 + corner); ctx.lineTo(48, 48); ctx.lineTo(48 + corner, 48); ctx.stroke();
-        // Правый верхний
         ctx.beginPath(); ctx.moveTo(width - 48 - corner, 48); ctx.lineTo(width - 48, 48); ctx.lineTo(width - 48, 48 + corner); ctx.stroke();
-        // Левый нижний
         ctx.beginPath(); ctx.moveTo(48, height - 48 - corner); ctx.lineTo(48, height - 48); ctx.lineTo(48 + corner, height - 48); ctx.stroke();
-        // Правый нижний
         ctx.beginPath(); ctx.moveTo(width - 48 - corner, height - 48); ctx.lineTo(width - 48, height - 48); ctx.lineTo(width - 48, height - 48 - corner); ctx.stroke();
 
         // Верхняя строка (копирайт)
@@ -237,7 +233,7 @@
         // Разделительная неоновая линия
         const lineGrad = ctx.createLinearGradient(220, 0, width - 220, 0);
         lineGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
-        lineGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.85)');
+        lineGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.9)');
         lineGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
         ctx.strokeStyle = lineGrad;
         ctx.lineWidth = 4;
@@ -246,19 +242,19 @@
         ctx.lineTo(width - 220, 175);
         ctx.stroke();
 
-        // Главные имена создателей
+        // Главные имена создателей (Ростислав и Дмитрий)
         ctx.save();
         ctx.fillStyle = '#ffffff';
         ctx.shadowColor = '#38bdf8';
         ctx.shadowBlur = 24;
-        ctx.font = '800 84px Inter, sans-serif';
-        ctx.fillText('РОСТИСЛАВ  •  ДМИТРИЙ  •  ТЕМИРЛАН', width / 2, 295);
+        ctx.font = '800 92px Inter, sans-serif';
+        ctx.fillText('РОСТИСЛАВ   •   ДМИТРИЙ', width / 2, 298);
         ctx.restore();
 
         // Нижний слоган
         ctx.fillStyle = '#94a3b8';
         ctx.font = '600 30px "JetBrains Mono", monospace';
-        ctx.fillText('CREATED BY ROSTISLAV, DMITRY & TEMIRLAN', width / 2, 395);
+        ctx.fillText('CREATED BY ROSTISLAV & DMITRY', width / 2, 395);
 
         const texture = new THREE.CanvasTexture(canvas);
         texture.anisotropy = 4;
@@ -369,6 +365,10 @@
       wrong() {
         this.playTone(240, 'sawtooth', 0.22, 0.1, 0);
         this.playTone(185, 'sawtooth', 0.3, 0.1, 0.14);
+      },
+
+      pinch() {
+        this.playTone(880, 'sine', 0.08, 0.08);
       }
     };
 
@@ -565,7 +565,7 @@
 
     /**
      * =========================================================================
-     * 4. КАСТОМНЫЕ A-FRAME КОМПОНЕНТЫ
+     * 4. КАСТОМНЫЕ A-FRAME КОМПОНЕНТЫ (ВКЛЮЧАЯ РУКИ И ОТКРЫТЫЙ МИР)
      * =========================================================================
      */
     AFRAME.registerComponent('holo-card', {
@@ -623,6 +623,7 @@
       }
     });
 
+    // Взаимодействие с объектами (взгляд, контроллер, клик, жест щипка рукой)
     AFRAME.registerComponent('vr-interactable', {
       schema: {
         action: { type: 'string', default: '' },
@@ -665,6 +666,25 @@
       }
     });
 
+    // Компонент трекинга рук (Hand Tracking): жест щипка для нажатия на объекты
+    AFRAME.registerComponent('hand-pinch-interactor', {
+      schema: {
+        hand: { type: 'string', default: 'right' }
+      },
+      init() {
+        this.el.addEventListener('pinchstarted', () => {
+          SoundFX.pinch();
+          const raycaster = this.el.components.raycaster;
+          if (raycaster && raycaster.intersectedEls.length > 0) {
+            const target = raycaster.intersectedEls[0];
+            if (target) {
+              target.emit('click');
+            }
+          }
+        });
+      }
+    });
+
     AFRAME.registerComponent('auto-spin', {
       schema: {
         speedY: { type: 'number', default: 0.35 },
@@ -679,31 +699,34 @@
       }
     });
 
+    // Расширенное высокодетализированное окружение открытого мира (Орбитальная станция + Космос)
     AFRAME.registerComponent('lab-environment', {
       init() {
-        const gridHelper = new THREE.GridHelper(36, 36, 0x06b6d4, 0x0f294a);
+        // 1. Основная неоновая сетка пола
+        const gridHelper = new THREE.GridHelper(48, 48, 0x06b6d4, 0x0f294a);
         gridHelper.position.y = 0.01;
         gridHelper.material.transparent = true;
-        gridHelper.material.opacity = 0.45;
+        gridHelper.material.opacity = 0.42;
         this.el.object3D.add(gridHelper);
 
-        const count = 260;
+        // 2. Внутренние летающие нано-частицы лаборатории
+        const count = 420;
         const geom = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         const colors = new Float32Array(count * 3);
-
         const palette = [
           new THREE.Color('#38bdf8'),
           new THREE.Color('#a855f7'),
           new THREE.Color('#22d3ee'),
-          new THREE.Color('#34d399')
+          new THREE.Color('#34d399'),
+          new THREE.Color('#facc15')
         ];
 
         for (let i = 0; i < count; i++) {
-          const radius = 3.5 + Math.random() * 14;
+          const radius = 3.2 + Math.random() * 18;
           const theta = Math.random() * Math.PI * 2;
           positions[i * 3] = Math.cos(theta) * radius;
-          positions[i * 3 + 1] = 0.5 + Math.random() * 7;
+          positions[i * 3 + 1] = 0.4 + Math.random() * 9.5;
           positions[i * 3 + 2] = Math.sin(theta) * radius;
 
           const col = palette[i % palette.length];
@@ -711,23 +734,45 @@
           colors[i * 3 + 1] = col.g;
           colors[i * 3 + 2] = col.b;
         }
-
         geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
         geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
         const mat = new THREE.PointsMaterial({
-          size: 0.09,
+          size: 0.085,
           vertexColors: true,
           transparent: true,
-          opacity: 0.75
+          opacity: 0.78
         });
-
         this.particles = new THREE.Points(geom, mat);
         this.el.object3D.add(this.particles);
+
+        // 3. Звёздное поле глубокого космоса (1800 звёзд)
+        const starCount = 1800;
+        const starGeom = new THREE.BufferGeometry();
+        const starPos = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {
+          const r = 45 + Math.random() * 75;
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+          starPos[i * 3 + 1] = Math.abs(r * Math.cos(phi)) - 8;
+          starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+        }
+        starGeom.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        const starMat = new THREE.PointsMaterial({
+          size: 0.35,
+          color: 0xe2e8f0,
+          transparent: true,
+          opacity: 0.85
+        });
+        this.stars = new THREE.Points(starGeom, starMat);
+        this.el.object3D.add(this.stars);
       },
       tick(time) {
         if (this.particles) {
-          this.particles.rotation.y = time * 0.00004;
+          this.particles.rotation.y = time * 0.000035;
+        }
+        if (this.stars) {
+          this.stars.rotation.y = time * 0.000008;
         }
       }
     });
@@ -741,6 +786,7 @@
       currentModule: 'biology',
       currentMolecule: 'h2o',
       moleculeScale: 1.0,
+      isSpinPaused: false,
       quizIndex: 0,
       quizScore: 0,
       quizAnswered: false,
@@ -796,10 +842,35 @@
           this.selectMolecule(payload);
         } else if (action === 'scale-molecule') {
           this.changeMoleculeScale(parseFloat(payload));
+        } else if (action === 'toggle-spin') {
+          this.toggleSpin();
+        } else if (action === 'reset-view') {
+          this.resetModelTransform();
         } else if (action === 'quiz-answer') {
           this.answerQuiz(parseInt(payload, 10));
         } else if (action === 'quiz-next') {
           this.nextQuizQuestion();
+        }
+      },
+
+      toggleSpin() {
+        this.isSpinPaused = !this.isSpinPaused;
+        const cell = document.getElementById('cell-model-group');
+        const mol = document.getElementById('molecule-stage');
+        if (cell) cell.setAttribute('auto-spin', 'paused', this.isSpinPaused);
+        if (mol) mol.setAttribute('auto-spin', 'paused', this.isSpinPaused);
+        const btn = document.getElementById('spin-toggle-btn');
+        if (btn) btn.textContent = this.isSpinPaused ? '▶️ Старт' : '⏸️ Пауза';
+      },
+
+      resetModelTransform() {
+        this.moleculeScale = 1.0;
+        const cell = document.getElementById('cell-model-group');
+        const mol = document.getElementById('molecule-stage');
+        if (cell) cell.object3D.rotation.set(0, 0, 0);
+        if (mol) {
+          mol.object3D.rotation.set(0, 0, 0);
+          mol.object3D.scale.set(1, 1, 1);
         }
       },
 
@@ -825,7 +896,7 @@
         });
       },
 
-      // --- МОДУЛЬ 2: ХИМИЯ (ПОСТРОЕНИЕ 9 РАЗЛИЧНЫХ 3D-МОЛЕКУЛ) ---
+      // --- МОДУЛЬ 2: ХИМИЯ (ИДЕАЛЬНО РОВНОЕ ПОСТРОЕНИЕ 9 3D-МОЛЕКУЛ) ---
       buildChemistryModels() {
         const holder = document.getElementById('molecule-stage');
         if (!holder) return;
@@ -834,21 +905,24 @@
           const s = document.createElement('a-sphere');
           s.setAttribute('position', `${x} ${y} ${z}`);
           s.setAttribute('radius', radius);
-          s.setAttribute('material', `color: ${colorHex}; metalness: 0.25; roughness: 0.25`);
+          s.setAttribute('segments-height', '24');
+          s.setAttribute('segments-width', '32');
+          s.setAttribute('material', `color: ${colorHex}; metalness: 0.25; roughness: 0.22`);
           return s;
         };
 
+        // Улучшенная функция создания химических связей с математически точным перпендикулярным смещением
         const createBond = (p1, p2, radius = 0.042, colorHex = '#cbd5e1', offset = 0) => {
           const v1 = new THREE.Vector3(...p1);
           const v2 = new THREE.Vector3(...p2);
           const dir = new THREE.Vector3().subVectors(v2, v1);
           const len = dir.length();
+          const dirNorm = dir.clone().normalize();
           const mid = new THREE.Vector3().addVectors(v1, v2).multiplyScalar(0.5);
 
           if (offset !== 0) {
-            const perp = new THREE.Vector3(-dir.y, dir.x, 0);
-            if (perp.lengthSq() < 0.0001) perp.set(0, 0, 1);
-            perp.normalize().multiplyScalar(offset);
+            const up = Math.abs(dirNorm.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+            const perp = new THREE.Vector3().crossVectors(dirNorm, up).normalize().multiplyScalar(offset);
             mid.add(perp);
           }
 
@@ -856,25 +930,26 @@
           cyl.setAttribute('position', `${mid.x} ${mid.y} ${mid.z}`);
           cyl.setAttribute('radius', radius);
           cyl.setAttribute('height', len);
-          cyl.setAttribute('material', `color: ${colorHex}; metalness: 0.4; roughness: 0.3`);
+          cyl.setAttribute('segments-radial', '16');
+          cyl.setAttribute('material', `color: ${colorHex}; metalness: 0.42; roughness: 0.28`);
 
           const quat = new THREE.Quaternion().setFromUnitVectors(
             new THREE.Vector3(0, 1, 0),
-            dir.clone().normalize()
+            dirNorm
           );
           const euler = new THREE.Euler().setFromQuaternion(quat);
           cyl.setAttribute('rotation', `${THREE.MathUtils.radToDeg(euler.x)} ${THREE.MathUtils.radToDeg(euler.y)} ${THREE.MathUtils.radToDeg(euler.z)}`);
           return cyl;
         };
 
-        // 1. ВОДА (H2O)
+        // 1. ВОДА (H2O) — строго симметричная угловая 104.5°
         const molH2O = document.createElement('a-entity');
         molH2O.id = 'mol-h2o';
         const angleRad = THREE.MathUtils.degToRad(104.5 / 2);
-        const bondLen = 0.72;
-        const h1 = [-Math.sin(angleRad) * bondLen, -Math.cos(angleRad) * bondLen + 0.15, 0];
-        const h2 = [Math.sin(angleRad) * bondLen, -Math.cos(angleRad) * bondLen + 0.15, 0];
-        const oPos = [0, 0.15, 0];
+        const bondLen = 0.74;
+        const h1 = [-Math.sin(angleRad) * bondLen, -Math.cos(angleRad) * bondLen + 0.18, 0];
+        const h2 = [Math.sin(angleRad) * bondLen, -Math.cos(angleRad) * bondLen + 0.18, 0];
+        const oPos = [0, 0.18, 0];
 
         molH2O.appendChild(createAtom(...oPos, 0.32, '#ef4444'));
         molH2O.appendChild(createAtom(...h1, 0.2, '#f8fafc'));
@@ -883,31 +958,30 @@
         molH2O.appendChild(createBond(oPos, h2));
         holder.appendChild(molH2O);
 
-        // 2. УГЛЕКИСЛЫЙ ГАЗ (CO2) — линейная молекула O=C=O
+        // 2. УГЛЕКИСЛЫЙ ГАЗ (CO2) — строго линейная O=C=O (180°)
         const molCO2 = document.createElement('a-entity');
         molCO2.id = 'mol-co2';
         molCO2.setAttribute('visible', 'false');
         const cCO2 = [0, 0, 0];
-        const oLeft = [-0.78, 0, 0];
-        const oRight = [0.78, 0, 0];
+        const oLeft = [-0.82, 0, 0];
+        const oRight = [0.82, 0, 0];
         molCO2.appendChild(createAtom(...cCO2, 0.28, '#334155'));
         molCO2.appendChild(createAtom(...oLeft, 0.26, '#ef4444'));
         molCO2.appendChild(createAtom(...oRight, 0.26, '#ef4444'));
-        // Двойные связи
-        molCO2.appendChild(createBond(cCO2, oLeft, 0.032, '#94a3b8', 0.055));
-        molCO2.appendChild(createBond(cCO2, oLeft, 0.032, '#94a3b8', -0.055));
-        molCO2.appendChild(createBond(cCO2, oRight, 0.032, '#94a3b8', 0.055));
-        molCO2.appendChild(createBond(cCO2, oRight, 0.032, '#94a3b8', -0.055));
+        molCO2.appendChild(createBond(cCO2, oLeft, 0.032, '#94a3b8', 0.06));
+        molCO2.appendChild(createBond(cCO2, oLeft, 0.032, '#94a3b8', -0.06));
+        molCO2.appendChild(createBond(cCO2, oRight, 0.032, '#94a3b8', 0.06));
+        molCO2.appendChild(createBond(cCO2, oRight, 0.032, '#94a3b8', -0.06));
         holder.appendChild(molCO2);
 
-        // 3. АММИАК (NH3) — тригональная пирамида
+        // 3. АММИАК (NH3) — правильная тригональная пирамида (107°)
         const molNH3 = document.createElement('a-entity');
         molNH3.id = 'mol-nh3';
         molNH3.setAttribute('visible', 'false');
-        const nPos = [0, 0.25, 0];
-        const rNH = 0.65;
-        const yNH = -0.25;
-        molNH3.appendChild(createAtom(...nPos, 0.3, '#3b82f6')); // Азот (синий)
+        const nPos = [0, 0.24, 0];
+        const rNH = 0.68;
+        const yNH = -0.24;
+        molNH3.appendChild(createAtom(...nPos, 0.3, '#3b82f6'));
         for (let i = 0; i < 3; i++) {
           const ang = (i * 2 * Math.PI) / 3;
           const hp = [Math.cos(ang) * rNH, yNH, Math.sin(ang) * rNH];
@@ -916,17 +990,17 @@
         }
         holder.appendChild(molNH3);
 
-        // 4. МЕТАН (CH4) — правильный тетраэдр
+        // 4. МЕТАН (CH4) — идеальный правильный тетраэдр (109.5°)
         const molCH4 = document.createElement('a-entity');
         molCH4.id = 'mol-ch4';
         molCH4.setAttribute('visible', 'false');
         const cPos = [0, 0, 0];
-        const tetScale = 0.78;
+        const tetScale = 0.8;
         const tetCoords = [
           [0, 1, 0],
-          [0.9428, -0.3333, 0],
-          [-0.4714, -0.3333, 0.8165],
-          [-0.4714, -0.3333, -0.8165]
+          [0.942809, -0.333333, 0],
+          [-0.471404, -0.333333, 0.816497],
+          [-0.471404, -0.333333, -0.816497]
         ].map(v => v.map(c => c * tetScale));
 
         molCH4.appendChild(createAtom(...cPos, 0.3, '#334155'));
@@ -936,19 +1010,19 @@
         });
         holder.appendChild(molCH4);
 
-        // 5. ЭТАНОЛ (C2H5OH)
+        // 5. ЭТАНОЛ (C2H5OH) — выровненная тетраэдрическая геометрия цепи
         const molEthanol = document.createElement('a-entity');
         molEthanol.id = 'mol-c2h5oh';
         molEthanol.setAttribute('visible', 'false');
-        const c1 = [-0.55, -0.1, 0];
-        const c2 = [0.15, 0.15, 0];
-        const oEth = [0.78, -0.15, 0];
-        const hOth = [1.15, 0.12, 0.1];
-        const hC1a = [-0.95, 0.32, 0.25];
-        const hC1b = [-0.95, -0.32, -0.35];
-        const hC1c = [-0.55, -0.58, 0.45];
-        const hC2a = [0.15, 0.62, 0.38];
-        const hC2b = [0.15, 0.55, -0.42];
+        const c1 = [-0.62, -0.18, 0];
+        const c2 = [0.06, 0.18, 0];
+        const oEth = [0.74, -0.18, 0];
+        const hOth = [1.14, 0.08, 0];
+        const hC1a = [-1.06, 0.12, 0.36];
+        const hC1b = [-1.06, 0.12, -0.36];
+        const hC1c = [-0.62, -0.72, 0];
+        const hC2a = [0.06, 0.56, 0.44];
+        const hC2b = [0.06, 0.56, -0.44];
 
         molEthanol.appendChild(createAtom(...c1, 0.25, '#334155'));
         molEthanol.appendChild(createAtom(...c2, 0.25, '#334155'));
@@ -958,17 +1032,17 @@
         });
         molEthanol.appendChild(createBond(c1, c2));
         molEthanol.appendChild(createBond(c2, oEth));
-        molEthanol.appendChild(createBond(oEth, hOth, 0.035));
-        [hC1a, hC1b, hC1c].forEach(hp => molEthanol.appendChild(createBond(c1, hp, 0.035)));
-        [hC2a, hC2b].forEach(hp => molEthanol.appendChild(createBond(c2, hp, 0.035)));
+        molEthanol.appendChild(createBond(oEth, hOth, 0.036));
+        [hC1a, hC1b, hC1c].forEach(hp => molEthanol.appendChild(createBond(c1, hp, 0.036)));
+        [hC2a, hC2b].forEach(hp => molEthanol.appendChild(createBond(c2, hp, 0.036)));
         holder.appendChild(molEthanol);
 
-        // 6. БЕНЗОЛ (C6H6)
+        // 6. БЕНЗОЛ (C6H6) — идеально плоский правильный шестиугольник (120°)
         const molC6H6 = document.createElement('a-entity');
         molC6H6.id = 'mol-c6h6';
         molC6H6.setAttribute('visible', 'false');
-        const rC = 0.68;
-        const rH = 1.18;
+        const rC = 0.7;
+        const rH = 1.22;
         const cPts = [];
         const hPts = [];
 
@@ -985,37 +1059,35 @@
           molC6H6.appendChild(createBond(cPts[i], hPts[i], 0.035));
 
           if (i % 2 === 0) {
-            molC6H6.appendChild(createBond(cPts[i], cPts[next], 0.032, '#94a3b8', 0.045));
-            molC6H6.appendChild(createBond(cPts[i], cPts[next], 0.032, '#94a3b8', -0.045));
+            molC6H6.appendChild(createBond(cPts[i], cPts[next], 0.032, '#94a3b8', 0.05));
+            molC6H6.appendChild(createBond(cPts[i], cPts[next], 0.032, '#94a3b8', -0.05));
           } else {
             molC6H6.appendChild(createBond(cPts[i], cPts[next], 0.042));
           }
         }
         holder.appendChild(molC6H6);
 
-        // 7. ГЛЮКОЗА (C6H12O6) — пиранозное кольцо
+        // 7. ГЛЮКОЗА (C6H12O6) — ровная конформация «кресло» пиранозного кольца
         const molGlucose = document.createElement('a-entity');
         molGlucose.id = 'mol-c6h12o6';
         molGlucose.setAttribute('visible', 'false');
-        const ringR = 0.64;
+        const ringR = 0.66;
         const ringPts = [];
         for (let i = 0; i < 6; i++) {
           const a = (i * Math.PI) / 3;
-          const zOff = (i % 2 === 0 ? 0.08 : -0.08);
+          const zOff = (i % 2 === 0 ? 0.12 : -0.12);
           ringPts.push([Math.cos(a) * ringR, Math.sin(a) * ringR, zOff]);
         }
         for (let i = 0; i < 6; i++) {
           const next = (i + 1) % 6;
-          // Индекс 0 — кислород в цикле (красный), остальные 5 — углерод
           const isO = (i === 0);
           molGlucose.appendChild(createAtom(...ringPts[i], isO ? 0.21 : 0.2, isO ? '#ef4444' : '#334155'));
           molGlucose.appendChild(createBond(ringPts[i], ringPts[next], 0.038));
 
           if (!isO) {
-            // Боковые гидроксильные группы (-OH)
             const a = (i * Math.PI) / 3;
-            const ohPos = [Math.cos(a) * 1.08, Math.sin(a) * 1.08, (i % 2 === 0 ? -0.25 : 0.25)];
-            const hPos = [Math.cos(a) * 1.32, Math.sin(a) * 1.32, (i % 2 === 0 ? -0.35 : 0.35)];
+            const ohPos = [Math.cos(a) * 1.12, Math.sin(a) * 1.12, (i % 2 === 0 ? -0.16 : 0.16)];
+            const hPos = [Math.cos(a) * 1.38, Math.sin(a) * 1.38, (i % 2 === 0 ? -0.26 : 0.26)];
             molGlucose.appendChild(createAtom(...ohPos, 0.16, '#ef4444'));
             molGlucose.appendChild(createAtom(...hPos, 0.11, '#f8fafc'));
             molGlucose.appendChild(createBond(ringPts[i], ohPos, 0.03));
@@ -1024,27 +1096,25 @@
         }
         holder.appendChild(molGlucose);
 
-        // 8. АТФ (АДЕНОЗИНТРИФОСФАТ) — Аденин + Рибоза + 3 фосфатные группы
+        // 8. АТФ (АДЕНОЗИНТРИФОСФАТ) — выровненная цепь фосфатов + рибоза + аденин
         const molATP = document.createElement('a-entity');
         molATP.id = 'mol-atp';
         molATP.setAttribute('visible', 'false');
-        // Три фосфатных центра (оранжевый фосфор + кислороды)
-        const pCoords = [[-0.95, 0.15, 0], [-0.45, -0.1, 0.1], [0.05, 0.15, 0]];
+        const pCoords = [[-0.96, 0, 0], [-0.46, 0, 0], [0.04, 0, 0]];
         pCoords.forEach((p, idx) => {
-          molATP.appendChild(createAtom(...p, 0.2, '#f97316')); // Фосфор (оранжевый)
-          molATP.appendChild(createAtom(p[0], p[1] + 0.32, p[2] + 0.15, 0.14, '#ef4444'));
-          molATP.appendChild(createAtom(p[0], p[1] - 0.32, p[2] - 0.15, 0.14, '#ef4444'));
-          molATP.appendChild(createBond(p, [p[0], p[1] + 0.32, p[2] + 0.15], 0.028));
-          molATP.appendChild(createBond(p, [p[0], p[1] - 0.32, p[2] - 0.15], 0.028));
+          molATP.appendChild(createAtom(...p, 0.2, '#f97316'));
+          molATP.appendChild(createAtom(p[0], 0.34, 0.12, 0.13, '#ef4444'));
+          molATP.appendChild(createAtom(p[0], -0.34, -0.12, 0.13, '#ef4444'));
+          molATP.appendChild(createBond(p, [p[0], 0.34, 0.12], 0.028));
+          molATP.appendChild(createBond(p, [p[0], -0.34, -0.12], 0.028));
           if (idx < 2) {
-            const bridgeO = [(p[0] + pCoords[idx + 1][0]) / 2, 0.02, 0.05];
+            const bridgeO = [(p[0] + pCoords[idx + 1][0]) / 2, 0, 0.08];
             molATP.appendChild(createAtom(...bridgeO, 0.14, '#ef4444'));
             molATP.appendChild(createBond(p, bridgeO, 0.032, '#facc15'));
             molATP.appendChild(createBond(bridgeO, pCoords[idx + 1], 0.032, '#facc15'));
           }
         });
-        // Рибоза (5-членное кольцо)
-        const ribCenter = [0.55, 0, 0];
+        const ribCenter = [0.56, 0, 0];
         const ribPts = [];
         for (let i = 0; i < 5; i++) {
           const a = (i * 2 * Math.PI) / 5;
@@ -1055,44 +1125,47 @@
           molATP.appendChild(createAtom(...ribPts[i], 0.13, i === 0 ? '#ef4444' : '#334155'));
           molATP.appendChild(createBond(ribPts[i], ribPts[(i + 1) % 5], 0.028));
         }
-        // Аденин (азотистое основание — синие атомы азота)
-        const adeCenter = [1.05, 0.22, 0];
-        molATP.appendChild(createBond(ribPts[0], [0.85, 0.15, 0], 0.03));
+        const adeCenter = [1.08, 0.2, 0];
+        molATP.appendChild(createBond(ribPts[0], [0.85, 0.12, 0], 0.03));
+        const adePts = [];
         for (let i = 0; i < 6; i++) {
           const a = (i * Math.PI) / 3;
-          const pt = [adeCenter[0] + Math.cos(a) * 0.25, adeCenter[1] + Math.sin(a) * 0.25, 0];
-          molATP.appendChild(createAtom(...pt, 0.12, i % 2 === 0 ? '#3b82f6' : '#334155'));
+          adePts.push([adeCenter[0] + Math.cos(a) * 0.25, adeCenter[1] + Math.sin(a) * 0.25, 0]);
+        }
+        for (let i = 0; i < 6; i++) {
+          molATP.appendChild(createAtom(...adePts[i], 0.12, i % 2 === 0 ? '#3b82f6' : '#334155'));
+          molATP.appendChild(createBond(adePts[i], adePts[(i + 1) % 6], 0.024));
         }
         holder.appendChild(molATP);
 
-        // 9. ДВОЙНАЯ СПИРАЛЬ ДНК (DNA)
+        // 9. ДВОЙНАЯ СПИРАЛЬ ДНК (DNA) — идеально симметричная двойная спираль
         const molDNA = document.createElement('a-entity');
         molDNA.id = 'mol-dna';
         molDNA.setAttribute('visible', 'false');
-        const steps = 14;
-        const radiusDNA = 0.52;
-        const stepHeight = 0.14;
+        const steps = 16;
+        const radiusDNA = 0.54;
+        const stepHeight = 0.135;
         const baseColors = ['#38bdf8', '#f43f5e', '#22c55e', '#eab308'];
 
         for (let i = 0; i < steps; i++) {
-          const y = (i - steps / 2) * stepHeight;
-          const angle = i * 0.55;
+          const y = (i - (steps - 1) / 2) * stepHeight;
+          const angle = i * 0.52;
           const pA = [Math.cos(angle) * radiusDNA, y, Math.sin(angle) * radiusDNA];
           const pB = [Math.cos(angle + Math.PI) * radiusDNA, y, Math.sin(angle + Math.PI) * radiusDNA];
 
-          molDNA.appendChild(createAtom(...pA, 0.09, '#a855f7'));
-          molDNA.appendChild(createAtom(...pB, 0.09, '#3b82f6'));
+          molDNA.appendChild(createAtom(...pA, 0.085, '#a855f7'));
+          molDNA.appendChild(createAtom(...pB, 0.085, '#3b82f6'));
 
           const colBase = baseColors[i % baseColors.length];
           molDNA.appendChild(createBond(pA, pB, 0.028, colBase));
 
           if (i < steps - 1) {
-            const yNext = (i + 1 - steps / 2) * stepHeight;
-            const aNext = (i + 1) * 0.55;
+            const yNext = (i + 1 - (steps - 1) / 2) * stepHeight;
+            const aNext = (i + 1) * 0.52;
             const pANext = [Math.cos(aNext) * radiusDNA, yNext, Math.sin(aNext) * radiusDNA];
             const pBNext = [Math.cos(aNext + Math.PI) * radiusDNA, yNext, Math.sin(aNext + Math.PI) * radiusDNA];
-            molDNA.appendChild(createBond(pA, pANext, 0.03, '#c084fc'));
-            molDNA.appendChild(createBond(pB, pBNext, 0.03, '#60a5fa'));
+            molDNA.appendChild(createBond(pA, pANext, 0.032, '#c084fc'));
+            molDNA.appendChild(createBond(pB, pBNext, 0.032, '#60a5fa'));
           }
         }
         holder.appendChild(molDNA);
@@ -1127,7 +1200,7 @@
       },
 
       changeMoleculeScale(delta) {
-        this.moleculeScale = Math.min(1.65, Math.max(0.55, this.moleculeScale + delta));
+        this.moleculeScale = Math.min(1.75, Math.max(0.55, this.moleculeScale + delta));
         const stage = document.getElementById('molecule-stage');
         if (stage) {
           stage.object3D.scale.set(this.moleculeScale, this.moleculeScale, this.moleculeScale);
@@ -1384,6 +1457,14 @@
       </nav>
 
       <div class="hud-interactive pointer-events-auto flex items-center gap-2">
+        <button id="spin-toggle-btn" onclick="LabController.toggleSpin()" title="Пауза / Старт вращения"
+          class="glass-panel glass-btn px-2.5 py-2 rounded-xl text-xs font-medium text-cyan-300">
+          ⏸️ Пауза
+        </button>
+        <button onclick="LabController.resetModelTransform()" title="Сбросить позицию"
+          class="glass-panel glass-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-sm">
+          ↻
+        </button>
         <button onclick="toggleSound()" title="Включить/выключить звук"
           class="glass-panel glass-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-sm">
           <span id="sound-icon">🔊</span>
@@ -1413,7 +1494,7 @@
           Клеточное ядро и ядрышко
         </h2>
         <p id="hud-info-body" class="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
-          Наведите взгляд или курсор на любую органеллу внутри 3D-клетки, чтобы изучить её строение и функции.
+          Наведите взгляд, руку (в VR) или курсор на любую органеллу внутри 3D-клетки, чтобы изучить её строение и функции.
         </p>
       </div>
 
@@ -1446,7 +1527,7 @@
 
         <!-- Подсказка для Квиза -->
         <div id="hud-quiz-controls" class="glass-panel px-3 py-2 rounded-2xl hidden text-xs text-cyan-300">
-          🎯 Выбирайте варианты ответа кликом или взглядом (1.2 сек) в 3D-сцене
+          🎯 Выбирайте варианты ответа кликом, взглядом (1.2 сек) или щипком руки в VR
         </div>
       </div>
     </div>
@@ -1470,7 +1551,7 @@
         <div class="bg-gradient-to-r from-cyan-950/80 to-purple-950/80 border border-cyan-400/40 rounded-2xl p-4 text-center">
           <p class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1">© 2026 Все права защищены</p>
           <p class="text-base sm:text-lg font-extrabold text-white tracking-wide">
-            Авторы проекта: Ростислав • Дмитрий • Темирлан
+            Авторы проекта: Ростислав • Дмитрий
           </p>
         </div>
 
@@ -1478,7 +1559,7 @@
         <div>
           <h3 class="text-cyan-400 font-semibold text-base mb-2">🎮 Как управлять на разных устройствах:</h3>
           <ul class="space-y-1.5 list-disc list-inside text-slate-300">
-            <li><strong class="text-white">VR-шлемы (Meta Quest 2/3, Pico 4, Valve Index):</strong> нажмите синюю кнопку <span class="text-cyan-300 font-semibold">VR</span> в правом нижнем углу. Используйте лазерные лучи контроллеров или задержите взгляд на объекте на 1.2 сек.</li>
+            <li><strong class="text-white">VR-шлемы (Meta Quest 2/3, Pico 4, Valve Index):</strong> нажмите синюю кнопку <span class="text-cyan-300 font-semibold">VR</span>. Поддерживается полноценное <strong class="text-white">управление руками (Hand Tracking)</strong> с жестом щипка (pinch), а также лазерные лучи контроллеров и выбор взглядом.</li>
             <li><strong class="text-white">Смартфон / Google Cardboard:</strong> поворачивайте телефон в пространстве (работает гироскоп) или вращайте модели пальцем.</li>
             <li><strong class="text-white">Компьютер (ПК):</strong> осмотр мышью, перемещение клавишами <code class="bg-slate-800 px-1.5 py-0.5 rounded text-cyan-300">W A S D</code>, клик по объектам левой кнопкой мыши.</li>
           </ul>
@@ -1507,22 +1588,85 @@
        3D / WEBXR СЦЕНА A-FRAME 1.6.0
        ======================================================================= -->
   <a-scene
-    background="color: #050a14"
-    fog="type: exponential; color: #050a14; density: 0.045"
+    background="color: #030712"
+    fog="type: exponential; color: #030712; density: 0.022"
     renderer="antialias: true; colorManagement: true; highRefreshRate: true"
     vr-mode-ui="enabled: true"
     webxr="optionalFeatures: local-floor, bounded-floor, hand-tracking"
     lab-environment>
 
-    <!-- ОСВЕЩЕНИЕ -->
-    <a-light type="ambient" color="#93c5fd" intensity="0.65"></a-light>
-    <a-light type="point" position="0 4.5 1.5" color="#38bdf8" intensity="1.4" distance="18"></a-light>
-    <a-light type="point" position="-3.5 2.5 -2" color="#c084fc" intensity="1.1" distance="14"></a-light>
-    <a-light type="point" position="3.5 2.2 -2" color="#34d399" intensity="0.9" distance="14"></a-light>
+    <!-- УЛУЧШЕННОЕ КИНЕМАТОГРАФИЧНОЕ ОСВЕЩЕНИЕ -->
+    <a-light type="ambient" color="#93c5fd" intensity="0.7"></a-light>
+    <a-light type="hemisphere" color="#38bdf8" groundColor="#0f172a" intensity="0.5"></a-light>
+    <a-light type="point" position="0 4.8 1.5" color="#38bdf8" intensity="1.5" distance="22"></a-light>
+    <a-light type="point" position="-4.5 2.8 -2" color="#c084fc" intensity="1.2" distance="18"></a-light>
+    <a-light type="point" position="4.5 2.5 -2" color="#34d399" intensity="1.0" distance="18"></a-light>
 
-    <!-- КАМЕРА И УПРАВЛЕНИЕ -->
+    <!-- АРХИТЕКТУРА ОТКРЫТОГО МИРА: ОРБИТАЛЬНАЯ СТАНЦИЯ И ПЛАНЕТА -->
+    <a-entity id="open-world-scenery">
+      <!-- Далёкая планета с кольцами на горизонте -->
+      <a-entity position="-18 11 -36" rotation="12 20 -18">
+        <a-sphere radius="6.5" segments-width="48" segments-height="32"
+          material="color: #0c4a6e; emissive: #0284c7; emissiveIntensity: 0.18; roughness: 0.7">
+        </a-sphere>
+        <!-- Атмосферное свечение -->
+        <a-sphere radius="6.85" material="color: #38bdf8; transparent: true; opacity: 0.14; side: back"></a-sphere>
+        <!-- Кольца планеты -->
+        <a-ring radius-inner="8.2" radius-outer="11.8" rotation="78 0 0"
+          material="color: #7dd3fc; transparent: true; opacity: 0.35; side: double">
+        </a-ring>
+        <a-ring radius-inner="12.2" radius-outer="13.5" rotation="78 0 0"
+          material="color: #c084fc; transparent: true; opacity: 0.22; side: double">
+        </a-ring>
+      </a-entity>
+
+      <!-- Парящая луна справа -->
+      <a-sphere position="22 14 -32" radius="2.2"
+        material="color: #64748b; emissive: #334155; emissiveIntensity: 0.15; roughness: 0.9">
+      </a-sphere>
+
+      <!-- Огромная стеклянная платформа орбитальной станции -->
+      <a-circle radius="16" rotation="-90 0 0" position="0 -0.02 0"
+        material="color: #060d1c; metalness: 0.65; roughness: 0.25; opacity: 0.92">
+      </a-circle>
+      <a-ring radius-inner="15.8" radius-outer="16.1" rotation="-90 0 0" position="0 0.01 0"
+        material="color: #38bdf8; shader: flat; opacity: 0.75">
+      </a-ring>
+
+      <!-- Колонны и неоновые арки станции -->
+      <a-entity position="0 0 -8.5">
+        <a-cylinder position="-6 3.5 0" radius="0.22" height="7" material="color: #0f172a; metalness: 0.8; roughness: 0.2"></a-cylinder>
+        <a-cylinder position="-6 3.5 0.24" radius="0.03" height="6.8" material="color: #38bdf8; emissive: #06b6d4; emissiveIntensity: 0.9"></a-cylinder>
+
+        <a-cylinder position="6 3.5 0" radius="0.22" height="7" material="color: #0f172a; metalness: 0.8; roughness: 0.2"></a-cylinder>
+        <a-cylinder position="6 3.5 0.24" radius="0.03" height="6.8" material="color: #a855f7; emissive: #9333ea; emissiveIntensity: 0.9"></a-cylinder>
+
+        <!-- Верхняя балка арки -->
+        <a-box position="0 7.0 0" width="12.4" height="0.35" depth="0.45" material="color: #0f172a; metalness: 0.8"></a-box>
+        <a-box position="0 6.82 0.24" width="12.0" height="0.05" depth="0.05" material="color: #38bdf8; emissive: #06b6d4; emissiveIntensity: 1"></a-box>
+      </a-entity>
+
+      <!-- Потолочное голографическое световое кольцо -->
+      <a-torus position="0 5.6 -2.7" rotation="90 0 0" radius="4.6" radius-tubular="0.04"
+        material="color: #38bdf8; emissive: #06b6d4; emissiveIntensity: 0.8; opacity: 0.7">
+      </a-torus>
+
+      <!-- Парящие научные дроны-сканеры -->
+      <a-entity position="-3.2 2.4 -4.5" animation="property: position; to: -3.2 2.8 -4.5; dir: alternate; dur: 2600; loop: true; easing: easeInOutSine">
+        <a-sphere radius="0.16" material="color: #0f172a; metalness: 0.85"></a-sphere>
+        <a-torus radius="0.26" radius-tubular="0.015" rotation="90 0 0" material="color: #38bdf8; emissive: #06b6d4; emissiveIntensity: 0.9"></a-torus>
+        <a-sphere radius="0.05" position="0 0 0.15" material="color: #22d3ee; emissive: #22d3ee; emissiveIntensity: 1"></a-sphere>
+      </a-entity>
+      <a-entity position="3.2 2.6 -4.5" animation="property: position; to: 3.2 2.2 -4.5; dir: alternate; dur: 2900; loop: true; easing: easeInOutSine">
+        <a-sphere radius="0.16" material="color: #0f172a; metalness: 0.85"></a-sphere>
+        <a-torus radius="0.26" radius-tubular="0.015" rotation="90 0 0" material="color: #a855f7; emissive: #9333ea; emissiveIntensity: 0.9"></a-torus>
+        <a-sphere radius="0.05" position="0 0 0.15" material="color: #c084fc; emissive: #c084fc; emissiveIntensity: 1"></a-sphere>
+      </a-entity>
+    </a-entity>
+
+    <!-- КАМЕРА, КОНТРОЛЛЕРЫ И ПОЛНОЦЕННЫЙ ТРЕКИНГ РУК (HAND TRACKING) -->
     <a-entity id="camera-rig" position="0 0 0">
-      <a-camera position="0 1.6 0" look-controls="magicWindowTrackingEnabled: true" wasd-controls="acceleration: 18">
+      <a-camera position="0 1.6 0" look-controls="magicWindowTrackingEnabled: true" wasd-controls="acceleration: 20">
         <a-cursor
           fuse="true"
           fuse-timeout="1200"
@@ -1534,22 +1678,35 @@
         </a-cursor>
       </a-camera>
 
-      <a-entity laser-controls="hand: left" raycaster="objects: .clickable; far: 12" line="color: #38bdf8; opacity: 0.75"></a-entity>
-      <a-entity laser-controls="hand: right" raycaster="objects: .clickable; far: 12" line="color: #a855f7; opacity: 0.75"></a-entity>
+      <!-- Контроллеры (Meta Quest, Pico, Valve Index) -->
+      <a-entity laser-controls="hand: left" raycaster="objects: .clickable; far: 14" line="color: #38bdf8; opacity: 0.78"></a-entity>
+      <a-entity laser-controls="hand: right" raycaster="objects: .clickable; far: 14" line="color: #a855f7; opacity: 0.78"></a-entity>
+
+      <!-- Трекинг рук (Hand Tracking) с поддержкой жеста щипка (pinch) -->
+      <a-entity id="left-hand"
+        hand-tracking-controls="hand: left; modelColor: #38bdf8; modelStyle: mesh"
+        raycaster="objects: .clickable; far: 10; showLine: true; lineColor: #38bdf8; lineOpacity: 0.65"
+        hand-pinch-interactor="hand: left">
+      </a-entity>
+      <a-entity id="right-hand"
+        hand-tracking-controls="hand: right; modelColor: #a855f7; modelStyle: mesh"
+        raycaster="objects: .clickable; far: 10; showLine: true; lineColor: #a855f7; lineOpacity: 0.65"
+        hand-pinch-interactor="hand: right">
+      </a-entity>
     </a-entity>
 
     <!-- НЕОНОВЫЙ ПОДИУМ ПОД ЦЕНТРАЛЬНЫМ ЭКСПОНАТОМ -->
     <a-entity position="0 0.02 -2.7">
       <a-ring radius-inner="1.15" radius-outer="1.22" rotation="-90 0 0" material="color: #06b6d4; shader: flat; opacity: 0.85"></a-ring>
-      <a-ring radius-inner="1.45" radius-outer="1.48" rotation="-90 0 0" material="color: #a855f7; shader: flat; opacity: 0.5"></a-ring>
+      <a-ring radius-inner="1.45" radius-outer="1.48" rotation="-90 0 0" material="color: #a855f7; shader: flat; opacity: 0.55"></a-ring>
       <a-cylinder radius="1.14" height="0.04" position="0 0.01 0" material="color: #0f172a; metalness: 0.7; roughness: 0.2"></a-cylinder>
     </a-entity>
 
     <!-- =====================================================================
-         ГОЛОГРАФИЧЕСКАЯ АВТОРСКАЯ ПЛИТА НА ПОЛУ: РОСТИСЛАВ, ДМИТРИЙ, ТЕМИРЛАН
+         ГОЛОГРАФИЧЕСКАЯ АВТОРСКАЯ ПЛИТА НА ПОЛУ: РОСТИСЛАВ И ДМИТРИЙ
          ===================================================================== -->
     <a-plane
-      position="0 0.015 -0.95"
+      position="0 0.018 -0.95"
       rotation="-90 0 0"
       width="2.4"
       height="0.6"
@@ -1648,7 +1805,7 @@
     </a-entity>
 
     <!-- =====================================================================
-         МОДУЛЬ 2: МОЛЕКУЛЯРНЫЕ СТРУКТУРЫ (ХИМИЯ — 9 МОЛЕКУЛ)
+         МОДУЛЬ 2: МОЛЕКУЛЯРНЫЕ СТРУКТУРЫ (ХИМИЯ — 9 РОВНЫХ МОЛЕКУЛ)
          ===================================================================== -->
     <a-entity id="module-chemistry" visible="false">
       <a-entity id="molecule-stage" position="-0.75 1.55 -2.7" auto-spin="speedY: 0.45; speedX: 0.12"></a-entity>
